@@ -858,10 +858,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <h1 class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900">兔兔盃作品人氣大賞工具</h1>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="openTutorialModal()" class="text-xs sm:text-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-300 px-3 py-1.5 rounded font-medium transition">
-          📖 GitHub 部署教學
-        </button>
         <button onclick="downloadSelfHTML()" class="text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded font-medium shadow-sm transition flex items-center gap-1">
           ⬇️ 下載 index.html
         </button>
@@ -1332,25 +1328,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
   </main>
 
-  <!-- GitHub Pages 部署教學彈窗 -->
-  <div id="tutorialModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white border border-zinc-300 rounded-xl max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4">
-      <div class="flex items-center justify-between border-b border-zinc-200 pb-3">
-        <h3 class="text-lg font-bold text-zinc-900">🚀 如何放到 GitHub Pages 免費給朋友用？</h3>
-        <button onclick="closeTutorialModal()" class="text-zinc-500 hover:text-zinc-900 font-bold">✕</button>
-      </div>
-      <ol class="list-decimal list-inside space-y-2.5 text-sm text-zinc-700 leading-relaxed">
-        <li>點擊右上角綠色的 <strong>「⬇️ 下載 index.html」</strong> 按鈕，把檔案存到電腦裡。</li>
-        <li>登入你的 <strong>GitHub</strong>，點右上角 <code>+</code> → <strong>New repository</strong>，取個名字（例如 <code>anime-rank-2026</code>），勾選 <strong>Public</strong> 並建立。</li>
-        <li>在專案頁面點 <strong>uploading an existing file</strong>，把剛剛下載的 <code>index.html</code> 拖進去並按 <strong>Commit changes</strong>。</li>
-        <li>點專案上方的 <strong>Settings</strong> → 左側選單找到 <strong>Pages</strong> → 在 Branch 下拉選單選 <code>main</code> 並按 <strong>Save</strong>。</li>
-        <li>等約 1 分鐘重新整理，上方就會出現專屬網址（例如 <code>https://你的帳號.github.io/anime-rank-2026/</code>），直接把網址傳到朋友群組就能開玩！</li>
-      </ol>
-      <div class="pt-2 text-right">
-        <button onclick="closeTutorialModal()" class="bg-zinc-900 text-white text-sm font-medium px-4 py-2 rounded-lg">我知道了</button>
-      </div>
-    </div>
-  </div>
 
   <!-- 自訂確認對話框 (取代瀏覽器原生 confirm) -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
