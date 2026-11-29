@@ -1367,7 +1367,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         desc: '直接從可搜尋選單挑選你心目中的年度前 10 名動畫作品。'
       }
     };
-
+          
+    // 內建 2026 常見/話題動畫備援清單（當維基百科連線失敗或尚未收錄完整時自動提供）
+    const FALLBACK_ANIME_LIST = [
+    ];
+          
     const STORAGE_KEY = 'anime_rank_tool_v1';
 
     let appState = {
