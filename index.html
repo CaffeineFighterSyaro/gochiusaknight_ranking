@@ -7,7 +7,7 @@
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 載入 Google Fonts (Inter & Noto Sans TC) -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Inter', 'Noto Sans TC', sans-serif;
@@ -78,7 +78,7 @@
             <option value="2023">2023 年日本動畫</option>
           </select>
           <button id="btnFetchWiki" onclick="fetchWikiAnimeList()" class="bg-zinc-800 hover:bg-zinc-700 text-white px-3 py-1 rounded text-xs sm:text-sm font-medium transition">🔄 從維基百科更新清單</button>
-          <span id="animeCountBadge" class="text-xs bg-white border border-zinc-300 text-zinc-700 px-2 py-0.5 rounded-full">已載入 18 部作品</span>
+          <span id="animeCountBadge" class="text-xs bg-white border border-zinc-300 text-zinc-700 px-2 py-0.5 rounded-full">已載入 0 部作品</span>
         </div>
 
         <!-- 手動補充作品 -->
@@ -281,8 +281,48 @@
             <p class="text-xs text-zinc-500">配分規則：第1名 11分 ~ 第10名 2分，特別獎 1分。作品綜合總分 ＝ 作品榜 ＋ 角色榜 ＋ 歌曲榜。</p>
           </div>
           <button onclick="exportAllResultsNotepad()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg shadow-sm transition">
-            📋 複製完整開獎結果（純文字）
+            📋 複製完整開獎戰報（純文字）
           </button>
+        </div>
+
+        <!-- 🔗 開獎後人工核對：同作名稱歸類與合併功能 -->
+        <div class="bg-white border border-zinc-300 rounded-xl shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-zinc-900">🔗 同作名稱歸類與合併（開獎後人工修正）</h3>
+              <p class="text-xs text-zinc-500 mt-0.5">
+                看到結果後若發現同一部作品被寫成不同名字（例如 <code class="bg-zinc-100 px-1 rounded">點兔</code>、<code class="bg-zinc-100 px-1 rounded">請問您今天要來點兔子嗎?</code>、<code class="bg-zinc-100 px-1 rounded">請問您今天要來點兔子嗎？</code>），輸入「歸類後名稱」與「要合併進來的其他名稱」，系統會立刻重新加總分數。
+              </p>
+            </div>
+            <button onclick="clearAllMergeRules()" class="text-xs text-red-600 hover:underline whitespace-nowrap">
+              清除全部歸類規則
+            </button>
+          </div>
+
+          <!-- 輸入歸類表單 -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-zinc-50 border border-zinc-200 rounded-lg p-3">
+            <div class="sm:col-span-4">
+              <label for="mergeTargetInput" class="block text-xs font-bold text-zinc-700 mb-1">歸類後的標準作品名稱</label>
+              <input id="mergeTargetInput" type="text" placeholder="例：請問您今天要來點兔子嗎？" class="w-full bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700">
+            </div>
+            <div class="sm:col-span-6">
+              <label for="mergeAliasesInput" class="block text-xs font-bold text-zinc-700 mb-1">要合併進來的其他名稱（多個可用逗號、頓號或換行分隔）</label>
+              <input id="mergeAliasesInput" type="text" placeholder="例：點兔, 請問您今天要來點兔子嗎?" onkeydown="if(event.key==='Enter') addMergeRule()" class="w-full bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700">
+            </div>
+            <div class="sm:col-span-2 flex items-end">
+              <button onclick="addMergeRule()" class="w-full bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold py-1.5 px-3 rounded-lg transition">
+                + 合併歸類
+              </button>
+            </div>
+          </div>
+
+          <!-- 已建立的歸類規則列表 -->
+          <div>
+            <div class="text-xs font-bold text-zinc-700 mb-1.5">已套用的歸類規則（<span id="mergeRuleCount">0</span> 組）：</div>
+            <div id="mergeRulesList" class="space-y-1.5">
+              <p class="text-xs text-zinc-400">尚未建立任何同作歸類規則。</p>
+            </div>
+          </div>
         </div>
 
         <!-- 🏆 核心榜單：年度作品綜合總分榜 -->
@@ -400,10 +440,7 @@
       }
     };
 
-    // 內建 2026 常見/話題動畫備援清單（當維基百科連線失敗或尚未收錄完整時自動提供）
-    const FALLBACK_ANIME_LIST = [
-    ];
-
+    const FALLBACK_ANIME_LIST = [];
     const STORAGE_KEY = 'anime_rank_tool_v1';
 
     let appState = {
@@ -421,7 +458,9 @@
         anime: false
       },
       importedBallots: {},
-      revealTimeISO: ''
+      revealTimeISO: '',
+      // 開獎後人工建立的同作歸類規則：[{ id, canonical, aliases: [...] }]
+      mergeRules: []
     };
 
     function createEmptyDraft() {
@@ -450,7 +489,8 @@
               song: Boolean(parsed.locked?.song),
               anime: Boolean(parsed.locked?.anime)
             },
-            importedBallots: parsed.importedBallots || {}
+            importedBallots: parsed.importedBallots || {},
+            mergeRules: Array.isArray(parsed.mergeRules) ? parsed.mergeRules : []
           };
           if (!Array.isArray(appState.animeList) || appState.animeList.length === 0) {
             appState.animeList = [...FALLBACK_ANIME_LIST];
@@ -699,10 +739,9 @@
      * 4. 統一拖曳交換引擎（支援 1~10 名互換、特別獎互換、以及 1~10 名 ↔ 特別獎跨區互換）
      * ============================================================================
      */
-    let dragSource = null; // { type: 'rank' | 'special', index: number }
+    let dragSource = null;
     let canDragCurrentRow = false;
 
-    // 只有從 ⋮⋮ 把手按下的拖曳才允許啟動，避免輸入框選取文字時誤觸
     document.addEventListener('pointerdown', (e) => {
       canDragCurrentRow = Boolean(e.target.closest('.drag-handle'));
     });
@@ -727,7 +766,6 @@
         draft.specials[src.index] = draft.specials[dst.index];
         draft.specials[dst.index] = temp;
       } else {
-        // 跨區互換：1~10 名 與 特別獎 交換（保留特別獎的獎項名稱 award）
         const rankIdx = src.type === 'rank' ? src.index : dst.index;
         const specIdx = src.type === 'special' ? src.index : dst.index;
         const rankObj = draft.ranks[rankIdx];
@@ -796,7 +834,6 @@
       });
     }
 
-    // 手機／觸控裝置拖曳支援（同樣支援 1~10 名與特別獎互拖）
     let touchDragSource = null;
     let touchDragTarget = null;
 
@@ -917,7 +954,6 @@
         btnLock.classList.remove('hidden');
       }
 
-      // 渲染 1~10 名列表（可拖曳互換，也可與特別獎跨區互換）
       const rankContainer = document.getElementById('rankListContainer');
       rankContainer.innerHTML = draft.ranks.map((item, idx) => {
         const rankNum = idx + 1;
@@ -997,7 +1033,6 @@
         `;
       }).join('');
 
-      // 渲染 10 名外特別獎列表（同樣支援拖曳與 1~10 名互換）
       const specialContainer = document.getElementById('specialListContainer');
       if (draft.specials.length === 0) {
         specialContainer.innerHTML = `<p class="text-xs text-zinc-400 py-2">尚未新增特別獎（點擊右上方「+ 新增特別獎」即可新增）。</p>`;
@@ -1289,7 +1324,6 @@
         const ballot = decodeCipherToBallot(match[0]);
         const targetCat = ballot.cat;
 
-        // 補足或截斷為 10 名
         const restoredRanks = Array.from({ length: 10 }, (_, idx) => ({
           name: ballot.ranks[idx]?.name || '',
           anime: ballot.ranks[idx]?.anime || ''
@@ -1310,7 +1344,6 @@
           ranks: restoredRanks,
           specials: restoredSpecials
         };
-        // 還原後自動設為可編輯狀態，方便直接修改
         appState.locked[targetCat] = false;
 
         saveStateToStorage();
@@ -1493,27 +1526,219 @@
 
     /**
      * ============================================================================
-     * 10. 核心算分引擎與排行榜渲染
+     * 10. 開獎後人工同作歸類管理 & 核心算分引擎
      * ============================================================================
      */
     function normalizeText(str) {
       return (str || '').trim().replace(/\s+/g, ' ');
     }
 
+    // 建立「別名 -> 標準作品名稱」查詢表（大小寫不敏感）
+    function buildAliasLookup() {
+      const lookup = new Map();
+      (appState.mergeRules || []).forEach(rule => {
+        const canonical = normalizeText(rule.canonical);
+        if (!canonical) return;
+        // 標準名稱本身也對應到自己
+        lookup.set(canonical.toLowerCase(), canonical);
+        (rule.aliases || []).forEach(alias => {
+          const a = normalizeText(alias);
+          if (a) {
+            lookup.set(a.toLowerCase(), canonical);
+          }
+        });
+      });
+      return lookup;
+    }
+
+    function resolveCanonicalAnime(rawAnime, aliasLookup) {
+      const cleaned = normalizeText(rawAnime);
+      if (!cleaned) return '';
+      if (aliasLookup && aliasLookup.has(cleaned.toLowerCase())) {
+        return aliasLookup.get(cleaned.toLowerCase());
+      }
+      return cleaned;
+    }
+
+    function addMergeRule() {
+      const targetInput = document.getElementById('mergeTargetInput');
+      const aliasesInput = document.getElementById('mergeAliasesInput');
+      const canonical = normalizeText(targetInput.value);
+      const rawAliases = (aliasesInput.value || '')
+        .split(/[,，、\n\r]+/)
+        .map(s => normalizeText(s))
+        .filter(Boolean);
+
+      if (!canonical) {
+        showToast('⚠️ 請先輸入「歸類後的標準作品名稱」');
+        targetInput.focus();
+        return;
+      }
+      if (rawAliases.length === 0) {
+        showToast('⚠️ 請至少輸入一個「要合併進來的其他名稱」');
+        aliasesInput.focus();
+        return;
+      }
+
+      // 過濾掉與標準名完全相同的字詞
+      const filteredAliases = Array.from(
+        new Set(rawAliases.filter(a => a.toLowerCase() !== canonical.toLowerCase()))
+      );
+
+      if (filteredAliases.length === 0) {
+        showToast('ℹ️ 合併名稱與標準名稱相同，無需另建規則');
+        return;
+      }
+
+      // 若已有相同標準名稱的規則，直接把新別名併入同一組
+      const existingIdx = appState.mergeRules.findIndex(
+        r => normalizeText(r.canonical).toLowerCase() === canonical.toLowerCase()
+      );
+
+      if (existingIdx >= 0) {
+        const mergedSet = new Set([
+          ...(appState.mergeRules[existingIdx].aliases || []),
+          ...filteredAliases
+        ]);
+        appState.mergeRules[existingIdx].aliases = Array.from(mergedSet);
+      } else {
+        appState.mergeRules.push({
+          id: `mr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          canonical,
+          aliases: filteredAliases
+        });
+      }
+
+      saveStateToStorage();
+      targetInput.value = '';
+      aliasesInput.value = '';
+      renderRevealDashboard();
+      showToast(`🔗 已將「${filteredAliases.join('、')}」歸類至「${canonical}」並重新算分！`);
+    }
+
+    function removeMergeRule(ruleId) {
+      appState.mergeRules = (appState.mergeRules || []).filter(r => r.id !== ruleId);
+      saveStateToStorage();
+      renderRevealDashboard();
+      showToast('🗑️ 已移除該組同作歸類規則，分數已還原');
+    }
+
+    function clearAllMergeRules() {
+      if (!appState.mergeRules || appState.mergeRules.length === 0) return;
+      openConfirmModal(
+        '清除全部歸類規則',
+        '確定要清除所有手動建立的同作名稱歸類規則嗎？',
+        () => {
+          appState.mergeRules = [];
+          saveStateToStorage();
+          renderRevealDashboard();
+          showToast('🗑️ 已清除全部同作歸類規則');
+        }
+      );
+    }
+
+    // 點選目前榜單出現的作品名稱，快速帶入歸類輸入框
+    function quickPickObservedAnime(animeTitle, event) {
+      const targetInput = document.getElementById('mergeTargetInput');
+      const aliasesInput = document.getElementById('mergeAliasesInput');
+      if (!targetInput || !aliasesInput) return;
+
+      if (event && event.shiftKey) {
+        targetInput.value = animeTitle;
+        showToast(`🎯 已設為標準名稱：${animeTitle}`);
+        return;
+      }
+
+      // 若標準名還空白且點選時按住或使用者希望先設標準名，預設先填「要合併名稱」；若標準名已填且與點選名不同，就加入別名
+      const currentAliases = (aliasesInput.value || '')
+        .split(/[,，、\n\r]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (!targetInput.value.trim() && currentAliases.length === 0) {
+        targetInput.value = animeTitle;
+        showToast(`🎯 已填入標準名稱「${animeTitle}」，再點其他同作名稱即可加入合併`);
+        return;
+      }
+
+      if (animeTitle.toLowerCase() === targetInput.value.trim().toLowerCase()) {
+        showToast('ℹ️ 此名稱已填入「歸類後標準名稱」');
+        return;
+      }
+
+      if (!currentAliases.some(a => a.toLowerCase() === animeTitle.toLowerCase())) {
+        currentAliases.push(animeTitle);
+        aliasesInput.value = currentAliases.join(', ');
+        showToast(`➕ 已將「${animeTitle}」加入待合併清單`);
+      }
+    }
+
+    function renderMergePanel(observedAnimeList) {
+      const chipsEl = document.getElementById('observedAnimeChips');
+      if (chipsEl) {
+        if (!observedAnimeList || observedAnimeList.length === 0) {
+          chipsEl.innerHTML = `<span class="text-xs text-zinc-400">匯入選票後，這裡會列出目前出現過的作品名稱方便點選。</span>`;
+        } else {
+          chipsEl.innerHTML = observedAnimeList.map(title => `
+            <button
+              type="button"
+              onclick="quickPickObservedAnime('${escapeJsString(title)}', event)"
+              title="點擊帶入名稱（Shift+點擊可直接設為標準名稱）"
+              class="text-xs bg-white hover:bg-zinc-200 border border-zinc-300 text-zinc-800 px-2.5 py-1 rounded-full transition"
+            >${escapeHtml(title)}</button>
+          `).join('');
+        }
+      }
+
+      const rules = appState.mergeRules || [];
+      const countEl = document.getElementById('mergeRuleCount');
+      const listEl = document.getElementById('mergeRulesList');
+      if (countEl) countEl.textContent = rules.length;
+
+      if (listEl) {
+        if (rules.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-zinc-400">尚未建立任何同作歸類規則。</p>`;
+        } else {
+          listEl.innerHTML = rules.map(rule => `
+            <div class="flex items-center justify-between gap-2 bg-zinc-50 border border-zinc-200 rounded-lg px-3 py-2 text-xs sm:text-sm">
+              <div class="min-w-0">
+                <span class="font-bold text-zinc-900">${escapeHtml(rule.canonical)}</span>
+                <span class="text-zinc-500 mx-1.5">← 合併自：</span>
+                <span class="text-zinc-700 break-words">${rule.aliases.map(a => `<code class="bg-white border border-zinc-300 px-1.5 py-0.5 rounded mx-0.5">${escapeHtml(a)}</code>`).join('')}</span>
+              </div>
+              <button
+                onclick="removeMergeRule('${escapeJsString(rule.id)}')"
+                class="text-xs text-red-600 hover:bg-red-50 border border-zinc-200 bg-white px-2.5 py-1 rounded shrink-0 transition"
+              >
+                移除
+              </button>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
     function calculateAllScores() {
       const ballots = Object.values(appState.importedBallots);
+      const aliasLookup = buildAliasLookup();
 
       const charMap = new Map();
       const songMap = new Map();
       const overallAnimeMap = new Map();
       const singleAnimeMap = new Map();
+      const rawObservedSet = new Set();
 
-      function ensureOverallAnime(animeTitle) {
-        const key = normalizeText(animeTitle);
-        if (!key) return null;
+      function recordObserved(rawName) {
+        const cleaned = normalizeText(rawName);
+        if (cleaned) rawObservedSet.add(cleaned);
+      }
+
+      function ensureOverallAnime(canonicalTitle) {
+        if (!canonicalTitle) return null;
+        const key = canonicalTitle.toLowerCase();
         if (!overallAnimeMap.has(key)) {
           overallAnimeMap.set(key, {
-            anime: key,
+            anime: canonicalTitle,
             total: 0,
             animePts: 0,
             charPts: 0,
@@ -1547,23 +1772,26 @@
           const pts = RANK_POINTS[idx];
           const rankNum = idx + 1;
           const name = normalizeText(item.name);
-          const anime = normalizeText(item.anime);
+          const rawAnime = normalizeText(item.anime);
+          if (rawAnime) recordObserved(rawAnime);
+          const anime = resolveCanonicalAnime(rawAnime, aliasLookup);
 
           if (cat === 'anime') {
             if (!anime) return;
+            const srcTag = rawAnime && rawAnime !== anime ? ` [原名:${rawAnime}]` : '';
             addScoreEntry(
               singleAnimeMap,
               anime.toLowerCase(),
               anime,
               '',
               pts,
-              `${voter} 第${rankNum}名 (+${pts})`
+              `${voter} 第${rankNum}名 (+${pts})${srcTag}`
             );
             const oa = ensureOverallAnime(anime);
             if (oa) {
               oa.total += pts;
               oa.animePts += pts;
-              oa.details.push(`[作品] ${voter} 第${rankNum}名 (+${pts})`);
+              oa.details.push(`[作品] ${voter} 第${rankNum}名 (+${pts})${srcTag}`);
             }
           } else if (cat === 'char') {
             if (!name && !anime) return;
@@ -1612,23 +1840,26 @@
           const pts = SPECIAL_POINT;
           const award = normalizeText(sp.award) || '特別獎';
           const name = normalizeText(sp.name);
-          const anime = normalizeText(sp.anime);
+          const rawAnime = normalizeText(sp.anime);
+          if (rawAnime) recordObserved(rawAnime);
+          const anime = resolveCanonicalAnime(rawAnime, aliasLookup);
 
           if (cat === 'anime') {
             if (!anime) return;
+            const srcTag = rawAnime && rawAnime !== anime ? ` [原名:${rawAnime}]` : '';
             addScoreEntry(
               singleAnimeMap,
               anime.toLowerCase(),
               anime,
               '',
               pts,
-              `${voter} ${award} (+${pts})`
+              `${voter} ${award} (+${pts})${srcTag}`
             );
             const oa = ensureOverallAnime(anime);
             if (oa) {
               oa.total += pts;
               oa.animePts += pts;
-              oa.details.push(`[作品-${award}] ${voter} (+${pts})`);
+              oa.details.push(`[作品-${award}] ${voter} (+${pts})${srcTag}`);
             }
           } else if (cat === 'char') {
             if (!name && !anime) return;
@@ -1680,7 +1911,8 @@
         overallAnime: sortByTotal(Array.from(overallAnimeMap.values())),
         charRank: sortByTotal(Array.from(charMap.values())),
         songRank: sortByTotal(Array.from(songMap.values())),
-        animeRank: sortByTotal(Array.from(singleAnimeMap.values()))
+        animeRank: sortByTotal(Array.from(singleAnimeMap.values())),
+        observedAnimeList: Array.from(rawObservedSet)
       };
     }
 
@@ -1751,6 +1983,7 @@
       dashboard.classList.remove('hidden');
 
       const results = calculateAllScores();
+      renderMergePanel(results.observedAnimeList);
       renderOverallAnimeBoard(results.overallAnime);
       renderSingleCategoryBoard('board-char', results.charRank, true);
       renderSingleCategoryBoard('board-song', results.songRank, true);
@@ -1819,6 +2052,15 @@
       const results = calculateAllScores();
       const lines = [];
       lines.push('=== 年度動漫排名開獎總戰報 ===');
+
+      if (appState.mergeRules && appState.mergeRules.length > 0) {
+        lines.push('');
+        lines.push('【已套用同作名稱歸類】');
+        appState.mergeRules.forEach(r => {
+          lines.push(`- ${r.canonical} ← ${r.aliases.join('、')}`);
+        });
+      }
+
       lines.push('');
       lines.push('【🏆 年度作品綜合總分榜（作品+角色+歌曲）】');
       if (results.overallAnime.length === 0) {
@@ -1935,5 +2177,6 @@
       fetchWikiAnimeList(true);
     });
   </script>
+
 </body>
 </html>
