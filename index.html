@@ -964,7 +964,6 @@
           rankNum === 3 ? 'bg-amber-700 text-white' :
           'bg-zinc-200 text-zinc-700';
 
-        /*
         if (isLocked) {
           return `
             <div class="flex items-center gap-2.5 bg-zinc-50 border border-zinc-200 rounded-lg p-2.5">
@@ -974,7 +973,6 @@
             </div>
           `;
         }
-        */
 
         let fieldsHTML = '';
         if (cat === 'anime') {
@@ -1040,7 +1038,7 @@
         specialContainer.innerHTML = `<p class="text-xs text-zinc-400 py-2">尚未新增特別獎（點擊右上方「+ 新增特別獎」即可新增）。</p>`;
       } else {
         specialContainer.innerHTML = draft.specials.map((sp, sIdx) => {
-          /*
+
           if (isLocked) {
             return `
               <div class="flex items-center gap-2.5 bg-zinc-50 border border-zinc-200 rounded-lg p-2.5">
@@ -1049,7 +1047,6 @@
               </div>
             `;
           }
-          */
 
           const handleHTML = `
             <span
