@@ -273,23 +273,12 @@
 
       <!-- 3. 開獎統計結果面板 (時間到或立即公開時顯示) -->
       <div id="resultsDashboard" class="space-y-5">
-        
-        <!-- 匯出總結果按鈕列 -->
-        <div class="bg-white border border-zinc-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="font-bold text-zinc-900 text-base">📊 統計總表與明細</h3>
-            <p class="text-xs text-zinc-500">配分規則：第1名 11分 ~ 第10名 2分，特別獎 1分。作品綜合總分 ＝ 作品榜 ＋ 角色榜 ＋ 歌曲榜。</p>
-          </div>
-          <button onclick="exportAllResultsNotepad()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg shadow-sm transition">
-            📋 複製完整開獎戰報（純文字）
-          </button>
-        </div>
 
         <!-- 🔗 開獎後人工核對：同作名稱歸類與合併功能 -->
         <div class="bg-white border border-zinc-300 rounded-xl shadow-sm p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-zinc-900">🔗 同作名稱歸類與合併（開獎後人工修正）</h3>
+              <h3 class="text-base font-bold text-zinc-900">🔗 相同作品名稱歸類合併（開獎後人工修正）</h3>
               <p class="text-xs text-zinc-500 mt-0.5">
                 看到結果後若發現同一部作品被寫成不同名字（例如 <code class="bg-zinc-100 px-1 rounded">點兔</code>、<code class="bg-zinc-100 px-1 rounded">請問您今天要來點兔子嗎?</code>、<code class="bg-zinc-100 px-1 rounded">請問您今天要來點兔子嗎？</code>），輸入「歸類後名稱」與「要合併進來的其他名稱」，系統會立刻重新加總分數。
               </p>
@@ -325,6 +314,17 @@
           </div>
         </div>
 
+        <!-- 匯出總結果按鈕列 -->
+        <div class="bg-white border border-zinc-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-zinc-900 text-base">📊 統計總表與明細</h3>
+            <p class="text-xs text-zinc-500">配分規則：第1名 11分 ~ 第10名 2分，特別獎 1分。作品綜合總分 ＝ 作品榜 ＋ 角色榜 ＋ 歌曲榜。</p>
+          </div>
+          <button onclick="exportAllResultsNotepad()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg shadow-sm transition">
+            📋 複製完整開獎戰報（純文字）
+          </button>
+        </div>
+        
         <!-- 🏆 核心榜單：年度作品綜合總分榜 -->
         <div class="bg-white border-2 border-zinc-900 rounded-xl shadow-sm overflow-hidden">
           <div class="bg-zinc-900 text-white px-4 py-3 flex items-center justify-between">
