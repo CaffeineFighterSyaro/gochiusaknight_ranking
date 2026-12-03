@@ -332,7 +332,7 @@
         <div class="bg-white border border-zinc-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="font-bold text-zinc-900 text-base">📊 統計總表與明細</h3>
-            <p class="text-xs text-zinc-500">配分規則：第1名 11分 ~ 第10名 2分，特別獎 1分。作品綜合總分 ＝ 作品榜 ＋ 角色榜 ＋ 歌曲榜。</p>
+            <p class="text-xs text-zinc-500">配分規則：第1名 11分 ~ 第10名 2分，特別獎 1分；同分並列同排名（例：3人並列第11名，下一位為第14名）。作品綜合總分 ＝ 作品榜 ＋ 角色榜 ＋ 歌曲榜。</p>
           </div>
           <button onclick="exportAllResultsNotepad()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg shadow-sm transition">
             📋 複製完整開獎戰報（純文字）
@@ -1635,7 +1635,7 @@
 
     /**
      * ============================================================================
-     * 10. 開獎後人工同作歸類管理 & 核心算分引擎
+     * 10. 開獎後人工同作歸類管理 & 核心算分引擎（含同分並列競爭排名）
      * ============================================================================
      */
     function normalizeText(str) {
@@ -1769,6 +1769,23 @@
           `).join('');
         }
       }
+    }
+
+    /**
+     * 為已依 total 降冪排序的陣列計算標準競爭排名（同分並列同名次，後續名次跳號）
+     * 例如：分數 [10, 8, 8, 5] -> rank 分別為 [1, 2, 2, 4]
+     */
+    function assignCompetitionRanks(sortedItems) {
+      let currentRank = 1;
+      return sortedItems.map((item, idx) => {
+        if (idx > 0 && item.total < sortedItems[idx - 1].total) {
+          currentRank = idx + 1;
+        }
+        return {
+          ...item,
+          rank: currentRank
+        };
+      });
     }
 
     function calculateAllScores() {
@@ -1958,13 +1975,13 @@
         });
       });
 
-      const sortByTotal = arr => arr.sort((a, b) => b.total - a.total);
+      const sortAndRank = arr => assignCompetitionRanks(arr.sort((a, b) => b.total - a.total));
 
       return {
-        overallAnime: sortByTotal(Array.from(overallAnimeMap.values())),
-        charRank: sortByTotal(Array.from(charMap.values())),
-        songRank: sortByTotal(Array.from(songMap.values())),
-        animeRank: sortByTotal(Array.from(singleAnimeMap.values())),
+        overallAnime: sortAndRank(Array.from(overallAnimeMap.values())),
+        charRank: sortAndRank(Array.from(charMap.values())),
+        songRank: sortAndRank(Array.from(songMap.values())),
+        animeRank: sortAndRank(Array.from(singleAnimeMap.values())),
         observedAnimeList: Array.from(rawObservedSet)
       };
     }
@@ -2050,13 +2067,13 @@
         return;
       }
 
-      el.innerHTML = list.map((item, idx) => {
-        const rank = idx + 1;
+      el.innerHTML = list.map((item) => {
+        const rank = item.rank;
         const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
         return `
           <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="flex items-start gap-2.5">
-              <span class="font-bold text-base w-8 text-center shrink-0">${medal}</span>
+              <span class="font-bold text-base w-9 text-center shrink-0">${medal}</span>
               <div>
                 <div class="font-bold text-zinc-900 text-base">${escapeHtml(item.anime)}</div>
                 <div class="text-xs text-zinc-500 mt-0.5">
@@ -2080,12 +2097,17 @@
         return;
       }
 
-      el.innerHTML = list.map((item, idx) => {
-        const rank = idx + 1;
+      el.innerHTML = list.map((item) => {
+        const rank = item.rank;
+        const badgeStyle =
+          rank === 1 ? 'bg-amber-400 text-zinc-950' :
+          rank === 2 ? 'bg-zinc-300 text-zinc-900' :
+          rank === 3 ? 'bg-amber-700 text-white' :
+          'bg-zinc-200 text-zinc-800';
         return `
           <div class="py-2.5 flex items-start justify-between gap-2">
             <div class="flex items-start gap-2 min-w-0">
-              <span class="font-bold text-xs bg-zinc-200 text-zinc-800 w-6 h-6 rounded flex items-center justify-center shrink-0 mt-0.5">${rank}</span>
+              <span class="font-bold text-xs ${badgeStyle} min-w-[1.5rem] px-1 h-6 rounded flex items-center justify-center shrink-0 mt-0.5">${rank}</span>
               <div class="min-w-0">
                 <div class="font-bold text-zinc-900 break-words">
                   ${escapeHtml(item.label)}${showSubAnime && item.subLabel ? `（${escapeHtml(item.subLabel)}）` : ''}
@@ -2119,27 +2141,27 @@
       if (results.overallAnime.length === 0) {
         lines.push('(無資料)');
       } else {
-        results.overallAnime.forEach((item, i) => {
-          lines.push(`${i + 1}. ${item.anime} — ${item.total}分 (作品:${item.animePts} / 角色:${item.charPts} / 歌曲:${item.songPts})`);
+        results.overallAnime.forEach((item) => {
+          lines.push(`${item.rank}. ${item.anime} — ${item.total}分 (作品:${item.animePts} / 角色:${item.charPts} / 歌曲:${item.songPts})`);
         });
       }
 
       lines.push('');
       lines.push('【👤 Day 1 角色總排行】');
-      results.charRank.forEach((item, i) => {
-        lines.push(`${i + 1}. ${item.label}${item.subLabel ? `（${item.subLabel}）` : ''} — ${item.total}分`);
+      results.charRank.forEach((item) => {
+        lines.push(`${item.rank}. ${item.label}${item.subLabel ? `（${item.subLabel}）` : ''} — ${item.total}分`);
       });
 
       lines.push('');
       lines.push('【🎵 Day 2 歌曲總排行】');
-      results.songRank.forEach((item, i) => {
-        lines.push(`${i + 1}. ${item.label}${item.subLabel ? `（${item.subLabel}）` : ''} — ${item.total}分`);
+      results.songRank.forEach((item) => {
+        lines.push(`${item.rank}. ${item.label}${item.subLabel ? `（${item.subLabel}）` : ''} — ${item.total}分`);
       });
 
       lines.push('');
       lines.push('【🎬 Day 3 作品單項總排行】');
-      results.animeRank.forEach((item, i) => {
-        lines.push(`${i + 1}. ${item.label} — ${item.total}分`);
+      results.animeRank.forEach((item) => {
+        lines.push(`${item.rank}. ${item.label} — ${item.total}分`);
       });
 
       const fullText = lines.join('\n');
