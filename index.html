@@ -144,31 +144,33 @@
         </div>
       </div>
 
-      <!-- 鎖定遮罩狀態提示 (當該類別已鎖定時顯示) -->
+      <!-- 鎖定遮罩狀態提示 (全部榜單鎖定時顯示統一整合代碼) -->
       <div id="lockedOverlayBanner" class="hidden bg-zinc-900 text-white rounded-xl p-5 mb-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="flex items-center gap-2 text-amber-400 font-bold text-base">
-              <span>🔒 此榜單已鎖定</span>
+              <span>🔒 全部榜單已鎖定（角色・歌曲・作品已整合）</span>
             </div>
             <p class="text-zinc-300 text-xs sm:text-sm mt-1">
-              請複製下方代碼貼到群組，等時間到再一起丟進「開獎與總分統計」揭曉！
+              所有已填寫的榜單已壓縮整合成下方「單一組短代碼」，只需貼這一次到群組，開獎時也只需匯入一次！
             </p>
           </div>
-          <button onclick="unlockCurrentCategory()" class="bg-zinc-700 hover:bg-zinc-600 text-white text-xs sm:text-sm px-3.5 py-2 rounded-lg border border-zinc-500 whitespace-nowrap transition">
+          <button onclick="unlockAllCategories()" class="bg-zinc-700 hover:bg-zinc-600 text-white text-xs sm:text-sm px-3.5 py-2 rounded-lg border border-zinc-500 whitespace-nowrap transition">
             🔓 解除鎖定重新編輯
           </button>
         </div>
 
-        <!-- 加密代碼輸出框 -->
+        <!-- 整合短代碼輸出框 -->
         <div class="mt-4 bg-zinc-950 border border-zinc-700 rounded-lg p-3">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs text-zinc-400 font-mono">防劇透加密代碼（貼到 LINE / Discord 群組）：</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs text-zinc-400 font-mono">
+              整合短代碼（<span id="includedCatsSummary" class="text-zinc-200"></span> · <span id="cipherLengthBadge" class="text-emerald-400">0 字元</span>）：
+            </span>
             <button onclick="copyCipherCode()" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs px-3 py-1 rounded transition">
-              📋 一鍵複製代碼
+              📋 一鍵複製短代碼
             </button>
           </div>
-          <textarea id="cipherCodeOutput" readonly="" rows="3" class="w-full bg-transparent text-emerald-400 font-mono text-xs focus:outline-none resize-none select-all"></textarea>
+          <textarea id="cipherCodeOutput" readonly="" rows="2" class="w-full bg-transparent text-emerald-400 font-mono text-xs focus:outline-none resize-none select-all break-all"></textarea>
         </div>
       </div>
 
@@ -197,15 +199,15 @@
             📥 匯入代碼還原排名
           </button>
           <button onclick="exportNotepadText()" class="bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 px-3.5 py-2 rounded-lg text-sm font-medium transition">
-            📝 預覽 / 複製記事本純文字
+            📝 預覽 / 複製本頁記事本文字
           </button>
           <button id="btnClearCurrent" onclick="confirmClearCurrent()" class="bg-white hover:bg-red-50 text-red-600 border border-zinc-300 px-3 py-2 rounded-lg text-sm font-medium transition">
             清空本頁重填
           </button>
         </div>
 
-        <button id="btnLockAndGenerate" onclick="lockAndGenerateCode()" class="bg-zinc-900 hover:bg-zinc-800 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm transition flex items-center gap-1.5">
-          🔒 鎖定榜單並產生加密代碼
+        <button id="btnLockAndGenerate" onclick="lockAndGenerateAllCode()" class="bg-zinc-900 hover:bg-zinc-800 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+          🔒 鎖定全部榜單並產生整合短代碼
         </button>
       </div>
 
@@ -226,7 +228,7 @@
       <div class="bg-white border border-zinc-300 rounded-xl shadow-sm p-4 sm:p-6">
         <h2 class="text-lg font-bold text-zinc-900 mb-1">🎉 群組開獎與自動算分台</h2>
         <p class="text-xs sm:text-sm text-zinc-500 mb-4">
-          把群組裡大家貼的加密代碼全部貼進下方（一次貼多人的也沒問題），系統會自動辨識並加總「角色、歌曲、作品」與「年度作品綜合總分」。
+          把群組裡大家貼的整合短代碼（<code class="bg-zinc-100 px-1 rounded">AR2::...</code>，亦相容舊版 <code class="bg-zinc-100 px-1 rounded">ANIMERANK::...</code>）貼進下方，系統會一次解開該玩家的角色、歌曲與作品榜並完成加總。
         </p>
 
         <!-- 公開時間設定列 -->
@@ -245,8 +247,8 @@
 
         <!-- 批次貼上代碼輸入區 -->
         <div class="space-y-2">
-          <label for="batchCodeInput" class="block text-sm font-bold text-zinc-800">貼入大家的加密代碼（支援一次貼入多行或多段代碼）：</label>
-          <textarea id="batchCodeInput" rows="4" placeholder="請將群組裡大家複製的加密代碼貼在這裡..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-3 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
+          <label for="batchCodeInput" class="block text-sm font-bold text-zinc-800">貼入大家的加密代碼（支援一次貼入多人的代碼）：</label>
+          <textarea id="batchCodeInput" rows="4" placeholder="請將群組裡大家複製的 AR2:: 開頭短代碼貼在這裡..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-3 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="importBatchCodes()" class="bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold px-4 py-2 rounded-lg transition">
@@ -265,7 +267,7 @@
         <!-- 已收錄選票狀態列表 -->
         <div class="mt-5 pt-4 border-t border-zinc-200">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-zinc-800">📋 已收錄名單（<span id="ballotCount">0</span> 份榜單）</h3>
+            <h3 class="text-sm font-bold text-zinc-800">📋 已收錄名單（<span id="ballotCount">0</span> 份子榜單）</h3>
             <span class="text-xs text-zinc-500">同一人同一類別重複匯入會自動覆蓋更新</span>
           </div>
           <div id="importedBallotsList" class="flex flex-wrap gap-2 text-xs">
@@ -405,9 +407,9 @@
         <button onclick="closeRestoreCodeModal()" class="text-zinc-400 hover:text-zinc-700 text-sm">✕</button>
       </div>
       <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-        貼上你之前鎖定時產生的加密代碼（<code class="bg-zinc-100 px-1 rounded">ANIMERANK::...</code>），系統會自動辨識屬於哪一天的榜單並還原暱稱、第 1～10 名與特別獎到編輯畫面（會覆蓋該榜單目前內容）。
+        貼上之前鎖定產生的整合短代碼（<code class="bg-zinc-100 px-1 rounded">AR2::...</code>，亦相容舊版 <code class="bg-zinc-100 px-1 rounded">ANIMERANK::...</code>），系統會自動還原暱稱與該代碼內包含的榜單內容。
       </p>
-      <textarea id="restoreCodeInput" rows="4" placeholder="請貼入 ANIMERANK:: 開頭的加密代碼..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-3 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
+      <textarea id="restoreCodeInput" rows="4" placeholder="請貼入 AR2:: 開頭的短代碼..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-3 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
       <div class="flex justify-end gap-2 pt-1">
         <button onclick="closeRestoreCodeModal()" class="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-sm px-3.5 py-1.5 rounded-lg">取消</button>
         <button onclick="applyRestoreCode()" class="bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold px-4 py-1.5 rounded-lg">確認還原</button>
@@ -436,6 +438,7 @@
     const RANK_POINTS = [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]; // 第1名~第10名配分
     const SPECIAL_POINT = 1; // 10名外特別獎一律 1 分
     const AVAILABLE_YEARS = ['2026', '2025', '2024', '2023'];
+    const ALL_CATEGORIES = ['char', 'song', 'anime'];
 
     const CATEGORY_META = {
       char: {
@@ -470,11 +473,7 @@
         song: createEmptyDraft(),
         anime: createEmptyDraft()
       },
-      locked: {
-        char: false,
-        song: false,
-        anime: false
-      },
+      isAllLocked: false,
       importedBallots: {},
       revealTimeISO: '',
       mergeRules: []
@@ -533,6 +532,14 @@
             ? parsed.customAnime
             : [];
 
+          // 相容舊版分開鎖定狀態：任一鎖定即視為全部鎖定
+          const legacyLocked = Boolean(
+            parsed.isAllLocked ||
+            parsed.locked?.char ||
+            parsed.locked?.song ||
+            parsed.locked?.anime
+          );
+
           appState = {
             ...appState,
             ...parsed,
@@ -544,11 +551,7 @@
               song: parsed.drafts?.song || createEmptyDraft(),
               anime: parsed.drafts?.anime || createEmptyDraft()
             },
-            locked: {
-              char: Boolean(parsed.locked?.char),
-              song: Boolean(parsed.locked?.song),
-              anime: Boolean(parsed.locked?.anime)
-            },
+            isAllLocked: legacyLocked,
             importedBallots: parsed.importedBallots || {},
             mergeRules: Array.isArray(parsed.mergeRules) ? parsed.mergeRules : []
           };
@@ -1032,7 +1035,7 @@
      * 6. 渲染 Day 1 ~ Day 3 排名填寫表單
      * ============================================================================
      */
-    function renderVotingForm(cat) {
+    async function renderVotingForm(cat) {
       const meta = CATEGORY_META[cat];
       if (!meta) return;
 
@@ -1040,7 +1043,7 @@
       document.getElementById('currentCategoryDesc').textContent = meta.desc;
       document.getElementById('voterName').value = appState.voterName || '';
 
-      const isLocked = Boolean(appState.locked[cat]);
+      const isLocked = Boolean(appState.isAllLocked);
       const draft = appState.drafts[cat];
 
       const lockedBanner = document.getElementById('lockedOverlayBanner');
@@ -1050,11 +1053,25 @@
 
       if (isLocked) {
         lockedBanner.classList.remove('hidden');
-        document.getElementById('cipherCodeOutput').value = encodeBallotToCipher(cat);
         btnAddSpecial.classList.add('hidden');
         btnClearCurrent.classList.add('hidden');
         btnLock.classList.add('hidden');
         document.getElementById('notepadPreviewBox').classList.add('hidden');
+
+        // 顯示整合了哪些類別
+        const filledLabels = ALL_CATEGORIES
+          .filter(c => draftHasAnyEntry(appState.drafts[c]))
+          .map(c => CATEGORY_META[c].shortName);
+        const summaryEl = document.getElementById('includedCatsSummary');
+        if (summaryEl) {
+          summaryEl.textContent = filledLabels.length > 0 ? `內含：${filledLabels.join('、')}` : '無填寫內容';
+        }
+
+        const code = await encodeAllBallotsToShortCipher();
+        const outEl = document.getElementById('cipherCodeOutput');
+        const lenBadge = document.getElementById('cipherLengthBadge');
+        if (outEl) outEl.value = code;
+        if (lenBadge) lenBadge.textContent = `${code.length} 字元`;
       } else {
         lockedBanner.classList.add('hidden');
         btnAddSpecial.classList.remove('hidden');
@@ -1367,48 +1384,251 @@
 
     /**
      * ============================================================================
-     * 8. 防劇透加密代碼產生、解碼與還原編輯
+     * 8. 整合版短代碼壓縮編碼（AR2::）與舊版（ANIMERANK::）相容解碼
      * ============================================================================
      */
-    const CIPHER_PREFIX = 'ANIMERANK::';
+    const SHORT_PREFIX = 'AR2::';
+    const LEGACY_PREFIX = 'ANIMERANK::';
 
-    function encodeBallotToCipher(cat) {
-      const payload = {
-        v: 1,
-        cat,
-        voter: (appState.voterName || '').trim() || '匿名朋友',
-        ts: Date.now(),
-        ranks: appState.drafts[cat].ranks.map(r => ({
-          name: (r.name || '').trim(),
-          anime: (r.anime || '').trim()
-        })),
-        specials: appState.drafts[cat].specials.map(s => ({
-          award: (s.award || '').trim() || '特別獎',
-          name: (s.name || '').trim(),
-          anime: (s.anime || '').trim()
-        }))
-      };
-
-      const jsonStr = JSON.stringify(payload);
-      const utf8Bytes = new TextEncoder().encode(jsonStr);
-      let binary = '';
-      utf8Bytes.forEach(b => { binary += String.fromCharCode(b); });
-      return CIPHER_PREFIX + btoa(binary);
+    function draftHasAnyEntry(draft) {
+      if (!draft) return false;
+      return (
+        (draft.ranks || []).some(r => (r.name || '').trim() || (r.anime || '').trim()) ||
+        (draft.specials || []).some(s => (s.name || '').trim() || (s.anime || '').trim())
+      );
     }
 
-    function decodeCipherToBallot(cipherStr) {
-      const cleaned = cipherStr.trim().replace(/^ANIMERANK::/, '');
-      const binary = atob(cleaned);
+    function uint8ToBase64Url(bytes) {
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary)
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+    }
+
+    function base64UrlToUint8(b64url) {
+      let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4 !== 0) b64 += '=';
+      const binary = atob(b64);
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) {
         bytes[i] = binary.charCodeAt(i);
       }
-      const jsonStr = new TextDecoder().decode(bytes);
-      const obj = JSON.parse(jsonStr);
-      if (!obj || !['char', 'song', 'anime'].includes(obj.cat) || !Array.isArray(obj.ranks)) {
-        throw new Error('無效的榜單結構');
+      return bytes;
+    }
+
+    async function deflateRawBytes(utf8Bytes) {
+      if (typeof CompressionStream === 'undefined') return null;
+      const cs = new CompressionStream('deflate-raw');
+      const writer = cs.writable.getWriter();
+      writer.write(utf8Bytes);
+      writer.close();
+      const buf = await new Response(cs.readable).arrayBuffer();
+      return new Uint8Array(buf);
+    }
+
+    async function inflateRawBytes(compressedBytes) {
+      if (typeof DecompressionStream === 'undefined') {
+        throw new Error('瀏覽器不支援解壓縮');
       }
-      return obj;
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(compressedBytes);
+      writer.close();
+      const buf = await new Response(ds.readable).arrayBuffer();
+      return new Uint8Array(buf);
+    }
+
+    /**
+     * 精簡陣列結構：
+     * [2, voterName, { c: [ranks, specials], s: [ranks, specials], a: [ranks, specials] }]
+     * - 每個 rank 項目：角色/歌曲為 [name, anime]（尾端空字串省略），作品榜為純字串 anime
+     * - 尾端連續空白名次直接裁切省略
+     * - 每個 special 項目：角色/歌曲為 [award, name, anime]（預設「特別獎」省略為空），作品榜為 [award, anime]
+     */
+    function packCategoryCompact(cat, draft) {
+      const packedRanks = (draft.ranks || []).map(r => {
+        const n = (r.name || '').trim();
+        const a = (r.anime || '').trim();
+        if (cat === 'anime') return a;
+        if (!n && !a) return '';
+        return a ? [n, a] : [n];
+      });
+      while (packedRanks.length > 0) {
+        const last = packedRanks[packedRanks.length - 1];
+        if (last === '' || (Array.isArray(last) && last.length === 0)) {
+          packedRanks.pop();
+        } else {
+          break;
+        }
+      }
+
+      const packedSpecials = (draft.specials || [])
+        .map(s => {
+          const awRaw = (s.award || '').trim();
+          const aw = awRaw === '特別獎' ? '' : awRaw;
+          const n = (s.name || '').trim();
+          const a = (s.anime || '').trim();
+          if (cat === 'anime') {
+            if (!a) return null;
+            return aw ? [aw, a] : a;
+          } else {
+            if (!n && !a) return null;
+            return a ? [aw, n, a] : [aw, n];
+          }
+        })
+        .filter(Boolean);
+
+      return packedSpecials.length > 0 ? [packedRanks, packedSpecials] : [packedRanks];
+    }
+
+    function unpackCategoryCompact(cat, packed) {
+      const rawRanks = Array.isArray(packed?.[0]) ? packed[0] : [];
+      const rawSpecials = Array.isArray(packed?.[1]) ? packed[1] : [];
+
+      const ranks = Array.from({ length: 10 }, (_, idx) => {
+        const item = rawRanks[idx];
+        if (!item) return { name: '', anime: '' };
+        if (cat === 'anime') {
+          return { name: '', anime: typeof item === 'string' ? item : String(item[1] || item[0] || '') };
+        }
+        if (Array.isArray(item)) {
+          return { name: String(item[0] || ''), anime: String(item[1] || '') };
+        }
+        return { name: String(item), anime: '' };
+      });
+
+      const specials = rawSpecials.map(sp => {
+        if (cat === 'anime') {
+          if (typeof sp === 'string') {
+            return { award: '特別獎', name: '', anime: sp };
+          }
+          return {
+            award: (sp[0] || '').trim() || '特別獎',
+            name: '',
+            anime: String(sp[1] || '')
+          };
+        }
+        if (Array.isArray(sp)) {
+          return {
+            award: (sp[0] || '').trim() || '特別獎',
+            name: String(sp[1] || ''),
+            anime: String(sp[2] || '')
+          };
+        }
+        return { award: '特別獎', name: String(sp || ''), anime: '' };
+      });
+
+      return { ranks, specials };
+    }
+
+    /**
+     * 將目前三個榜單整合成一組壓縮短代碼（回傳 AR2::z... 或 AR2::u...）
+     */
+    async function encodeAllBallotsToShortCipher() {
+      const voter = (appState.voterName || '').trim() || '匿名朋友';
+      const catKeyMap = { char: 'c', song: 's', anime: 'a' };
+      const dataObj = {};
+
+      ALL_CATEGORIES.forEach(cat => {
+        if (draftHasAnyEntry(appState.drafts[cat])) {
+          dataObj[catKeyMap[cat]] = packCategoryCompact(cat, appState.drafts[cat]);
+        }
+      });
+
+      const compactPayload = [2, voter, dataObj];
+      const jsonStr = JSON.stringify(compactPayload);
+      const utf8Bytes = new TextEncoder().encode(jsonStr);
+
+      try {
+        const compressed = await deflateRawBytes(utf8Bytes);
+        if (compressed && compressed.length < utf8Bytes.length) {
+          return SHORT_PREFIX + 'z' + uint8ToBase64Url(compressed);
+        }
+      } catch (e) {
+        console.warn('Deflate 壓縮略過，改用未壓縮精簡格式:', e);
+      }
+
+      return SHORT_PREFIX + 'u' + uint8ToBase64Url(utf8Bytes);
+    }
+
+    /**
+     * 解析代碼（支援新版整合 AR2:: 與舊版單頁 ANIMERANK::），統一回傳 Ballot 物件陣列
+     */
+    async function decodeAnyCipherToBallots(token) {
+      const trimmed = (token || '').trim();
+
+      // 1. 新版整合短代碼 AR2::
+      if (trimmed.startsWith(SHORT_PREFIX)) {
+        const body = trimmed.slice(SHORT_PREFIX.length);
+        const mode = body[0];
+        const b64Part = body.slice(1);
+        const rawBytes = base64UrlToUint8(b64Part);
+
+        let jsonBytes;
+        if (mode === 'z') {
+          jsonBytes = await inflateRawBytes(rawBytes);
+        } else if (mode === 'u') {
+          jsonBytes = rawBytes;
+        } else {
+          throw new Error('未知的短代碼壓縮格式');
+        }
+
+        const jsonStr = new TextDecoder().decode(jsonBytes);
+        const arr = JSON.parse(jsonStr);
+        if (!Array.isArray(arr) || arr[0] !== 2 || typeof arr[2] !== 'object') {
+          throw new Error('無效的 AR2 結構');
+        }
+
+        const voter = String(arr[1] || '匿名朋友');
+        const dataObj = arr[2];
+        const keyToCat = { c: 'char', s: 'song', a: 'anime' };
+        const resultBallots = [];
+
+        Object.entries(keyToCat).forEach(([shortKey, cat]) => {
+          if (dataObj[shortKey]) {
+            const unpacked = unpackCategoryCompact(cat, dataObj[shortKey]);
+            resultBallots.push({
+              v: 2,
+              cat,
+              voter,
+              ranks: unpacked.ranks,
+              specials: unpacked.specials
+            });
+          }
+        });
+
+        if (resultBallots.length === 0) {
+          throw new Error('代碼中沒有任何有效的榜單資料');
+        }
+        return resultBallots;
+      }
+
+      // 2. 舊版單頁代碼 ANIMERANK::
+      if (trimmed.startsWith(LEGACY_PREFIX)) {
+        const cleaned = trimmed.slice(LEGACY_PREFIX.length);
+        const binary = atob(cleaned);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        const obj = JSON.parse(jsonStr);
+        if (!obj || !ALL_CATEGORIES.includes(obj.cat) || !Array.isArray(obj.ranks)) {
+          throw new Error('無效的舊版榜單結構');
+        }
+        return [obj];
+      }
+
+      throw new Error('不支援的代碼前綴');
+    }
+
+    function extractAllCodeTokens(rawText) {
+      const regex = /(?:AR2::[A-Za-z0-9\-_]+|ANIMERANK::[A-Za-z0-9+/=]+)/g;
+      return (rawText || '').match(regex) || [];
     }
 
     function openRestoreCodeModal() {
@@ -1421,52 +1641,63 @@
       document.getElementById('restoreCodeModal').classList.add('hidden');
     }
 
-    function applyRestoreCode() {
+    async function applyRestoreCode() {
       const raw = document.getElementById('restoreCodeInput').value || '';
-      const match = raw.match(/ANIMERANK::[A-Za-z0-9+/=]+/);
-      if (!match) {
-        showToast('⚠️ 找不到有效的加密代碼（需包含 ANIMERANK:: 開頭字串）');
+      const tokens = extractAllCodeTokens(raw);
+      if (tokens.length === 0) {
+        showToast('⚠️ 找不到有效的加密代碼（需包含 AR2:: 或 ANIMERANK:: 開頭字串）');
         return;
       }
 
       try {
-        const ballot = decodeCipherToBallot(match[0]);
-        const targetCat = ballot.cat;
+        const restoredCats = [];
+        for (const token of tokens) {
+          const ballots = await decodeAnyCipherToBallots(token);
+          ballots.forEach(ballot => {
+            const targetCat = ballot.cat;
+            const restoredRanks = Array.from({ length: 10 }, (_, idx) => ({
+              name: ballot.ranks[idx]?.name || '',
+              anime: ballot.ranks[idx]?.anime || ''
+            }));
+            const restoredSpecials = Array.isArray(ballot.specials)
+              ? ballot.specials.map(s => ({
+                  award: s.award || '',
+                  name: s.name || '',
+                  anime: s.anime || ''
+                }))
+              : [];
 
-        const restoredRanks = Array.from({ length: 10 }, (_, idx) => ({
-          name: ballot.ranks[idx]?.name || '',
-          anime: ballot.ranks[idx]?.anime || ''
-        }));
-
-        const restoredSpecials = Array.isArray(ballot.specials)
-          ? ballot.specials.map(s => ({
-              award: s.award || '',
-              name: s.name || '',
-              anime: s.anime || ''
-            }))
-          : [];
-
-        if (ballot.voter && ballot.voter !== '匿名朋友') {
-          appState.voterName = ballot.voter;
+            if (ballot.voter && ballot.voter !== '匿名朋友') {
+              appState.voterName = ballot.voter;
+            }
+            appState.drafts[targetCat] = {
+              ranks: restoredRanks,
+              specials: restoredSpecials
+            };
+            if (!restoredCats.includes(targetCat)) {
+              restoredCats.push(targetCat);
+            }
+          });
         }
-        appState.drafts[targetCat] = {
-          ranks: restoredRanks,
-          specials: restoredSpecials
-        };
-        appState.locked[targetCat] = false;
 
+        appState.isAllLocked = false;
         saveStateToStorage();
         closeRestoreCodeModal();
-        switchTab(targetCat);
-        showToast(`✅ 已成功還原「${CATEGORY_META[targetCat].shortName}」的排名記錄！`);
+
+        const nextTab = restoredCats.includes(appState.currentTab)
+          ? appState.currentTab
+          : (restoredCats[0] || 'char');
+        switchTab(nextTab);
+
+        const labelStr = restoredCats.map(c => CATEGORY_META[c].shortName).join('、');
+        showToast(`✅ 已成功還原「${labelStr}」的排名記錄！`);
       } catch (e) {
         console.warn('還原代碼失敗:', e);
         showToast('⚠️ 代碼解析失敗，請確認複製的代碼是否完整無缺');
       }
     }
 
-    function lockAndGenerateCode() {
-      const cat = appState.currentTab;
+    async function lockAndGenerateAllCode() {
       const voter = (appState.voterName || '').trim();
       if (!voter) {
         showToast('⚠️ 請先在右上角輸入「你的暱稱」，再鎖定產生代碼！');
@@ -1474,34 +1705,30 @@
         return;
       }
 
-      const draft = appState.drafts[cat];
-      const hasAnyEntry =
-        draft.ranks.some(r => (r.name || '').trim() || (r.anime || '').trim()) ||
-        draft.specials.some(s => (s.name || '').trim() || (s.anime || '').trim());
-
-      if (!hasAnyEntry) {
-        showToast('⚠️ 你還沒填寫任何名次或特別獎喔！');
+      const filledCats = ALL_CATEGORIES.filter(cat => draftHasAnyEntry(appState.drafts[cat]));
+      if (filledCats.length === 0) {
+        showToast('⚠️ 你在角色、歌曲、作品榜都還沒填寫任何項目喔！');
         return;
       }
 
-      appState.locked[cat] = true;
+      appState.isAllLocked = true;
       saveStateToStorage();
-      renderVotingForm(cat);
+      await renderVotingForm(appState.currentTab);
 
       const code = document.getElementById('cipherCodeOutput').value;
       copyTextToClipboard(code);
-      showToast('🔒 已鎖定榜單並自動複製加密代碼！快貼到群組吧');
+      const labelStr = filledCats.map(c => CATEGORY_META[c].shortName).join('、');
+      showToast(`🔒 已鎖定（${labelStr}）並複製整合短代碼（共 ${code.length} 字元）！`);
     }
 
-    function unlockCurrentCategory() {
-      const cat = appState.currentTab;
+    function unlockAllCategories() {
       openConfirmModal(
-        '解除鎖定',
-        '解除鎖定後會重新顯示你填寫的內容並允許修改，確定要解鎖嗎？',
+        '解除全部鎖定',
+        '解除鎖定後會重新顯示角色、歌曲與作品榜的內容並允許修改，確定要解鎖嗎？',
         () => {
-          appState.locked[cat] = false;
+          appState.isAllLocked = false;
           saveStateToStorage();
-          renderVotingForm(cat);
+          renderVotingForm(appState.currentTab);
           showToast('🔓 已解除鎖定，可重新編輯');
         }
       );
@@ -1511,7 +1738,7 @@
       const code = document.getElementById('cipherCodeOutput').value;
       if (!code) return;
       copyTextToClipboard(code);
-      showToast('📋 已複製防劇透加密代碼！');
+      showToast('📋 已複製整合短代碼！');
     }
 
     /**
@@ -1556,61 +1783,61 @@
       return Date.now() >= target;
     }
 
-    function importBatchCodes() {
+    async function importBatchCodes() {
       const raw = document.getElementById('batchCodeInput').value || '';
-      const matches = raw.match(/ANIMERANK::[A-Za-z0-9+/=]+/g);
+      const matches = extractAllCodeTokens(raw);
 
-      if (!matches || matches.length === 0) {
-        showToast('⚠️ 找不到有效的加密代碼（需包含 ANIMERANK:: 開頭字串）');
+      if (matches.length === 0) {
+        showToast('⚠️ 找不到有效的加密代碼（需包含 AR2:: 或 ANIMERANK:: 開頭字串）');
         return;
       }
 
-      let successCount = 0;
+      let codeSuccessCount = 0;
+      let ballotSuccessCount = 0;
       let failCount = 0;
 
-      matches.forEach(token => {
+      for (const token of matches) {
         try {
-          const ballot = decodeCipherToBallot(token);
-          const key = `${ballot.voter}__${ballot.cat}`;
-          appState.importedBallots[key] = ballot;
-          successCount++;
+          const ballots = await decodeAnyCipherToBallots(token);
+          ballots.forEach(ballot => {
+            const key = `${ballot.voter}__${ballot.cat}`;
+            appState.importedBallots[key] = ballot;
+            ballotSuccessCount++;
+          });
+          codeSuccessCount++;
         } catch (e) {
           console.warn('代碼解析失敗:', e);
           failCount++;
         }
-      });
+      }
 
       saveStateToStorage();
       document.getElementById('batchCodeInput').value = '';
       renderRevealDashboard();
 
       if (failCount > 0) {
-        showToast(`📥 成功匯入 ${successCount} 份榜單（${failCount} 份格式錯誤已略過）`);
+        showToast(`📥 成功匯入 ${codeSuccessCount} 組代碼（共 ${ballotSuccessCount} 份子榜單，${failCount} 組格式錯誤略過）`);
       } else {
-        showToast(`📥 成功匯入 ${successCount} 份榜單並完成算分！`);
+        showToast(`📥 成功匯入 ${codeSuccessCount} 組代碼（解出 ${ballotSuccessCount} 份子榜單）並完成算分！`);
       }
     }
 
-    function importMyOwnLockedCodes() {
-      let count = 0;
-      ['char', 'song', 'anime'].forEach(cat => {
-        if (appState.locked[cat]) {
-          const code = encodeBallotToCipher(cat);
-          const ballot = decodeCipherToBallot(code);
-          const key = `${ballot.voter}__${ballot.cat}`;
-          appState.importedBallots[key] = ballot;
-          count++;
-        }
-      });
-
-      if (count === 0) {
-        showToast('ℹ️ 你本機目前沒有已鎖定的榜單喔（請先在 Day 1~3 按下鎖定）');
+    async function importMyOwnLockedCodes() {
+      if (!appState.isAllLocked) {
+        showToast('ℹ️ 你本機目前尚未鎖定榜單喔（請先在填寫頁按下鎖定）');
         return;
       }
 
+      const code = await encodeAllBallotsToShortCipher();
+      const ballots = await decodeAnyCipherToBallots(code);
+      ballots.forEach(ballot => {
+        const key = `${ballot.voter}__${ballot.cat}`;
+        appState.importedBallots[key] = ballot;
+      });
+
       saveStateToStorage();
       renderRevealDashboard();
-      showToast(`✅ 已自動帶入你本機已鎖定的 ${count} 份榜單！`);
+      showToast(`✅ 已自動帶入你本機已鎖定的 ${ballots.length} 份子榜單！`);
     }
 
     function removeImportedBallot(key) {
