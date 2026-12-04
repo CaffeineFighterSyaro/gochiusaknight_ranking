@@ -140,19 +140,19 @@
 
         <div class="flex items-center gap-2">
           <label for="voterName" class="text-sm font-medium text-zinc-700 whitespace-nowrap">你的暱稱：</label>
-          <input id="voterName" type="text" placeholder="請輸入名字" oninput="handleVoterNameChange(this.value)" class="w-36 sm:w-44 bg-zinc-50 border border-zinc-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:bg-white focus:outline-none focus:border-zinc-600">
+          <input id="voterName" type="text" placeholder="請輸入名字" oninput="handleVoterNameChange(this.value)" class="w-36 sm:w-44 bg-zinc-50 border border-zinc-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:bg-white focus:outline-none focus:border-zinc-600 disabled:bg-zinc-100 disabled:text-zinc-600 disabled:cursor-not-allowed">
         </div>
       </div>
 
-      <!-- 鎖定遮罩狀態提示 (全部榜單鎖定時顯示統一整合代碼) -->
+      <!-- 鎖定狀態提示橫幅 (全部榜單鎖定時顯示統一整合代碼，下方列表維持唯讀顯示) -->
       <div id="lockedOverlayBanner" class="hidden bg-zinc-900 text-white rounded-xl p-5 mb-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="flex items-center gap-2 text-amber-400 font-bold text-base">
-              <span>🔒 全部榜單已鎖定（角色・歌曲・作品已整合）</span>
+              <span>🔒 全部榜單已鎖定為唯讀模式（角色・歌曲・作品已整合）</span>
             </div>
             <p class="text-zinc-300 text-xs sm:text-sm mt-1">
-              所有已填寫的榜單已壓縮整合成下方「單一組短代碼」，只需貼這一次到群組，開獎時也只需匯入一次！
+              下方名單已鎖定無法修改，所有已填寫的榜單已壓縮整合成單一短代碼，只需貼這一次到群組即可！
             </p>
           </div>
           <button onclick="unlockAllCategories()" class="bg-zinc-700 hover:bg-zinc-600 text-white text-xs sm:text-sm px-3.5 py-2 rounded-lg border border-zinc-500 whitespace-nowrap transition">
@@ -195,7 +195,7 @@
       <!-- 底部操作按鈕列 -->
       <div class="mt-7 pt-5 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openRestoreCodeModal()" class="bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 px-3.5 py-2 rounded-lg text-sm font-medium transition">
+          <button id="btnRestoreCode" onclick="openRestoreCodeModal()" class="bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 px-3.5 py-2 rounded-lg text-sm font-medium transition">
             📥 匯入代碼還原排名
           </button>
           <button onclick="exportNotepadText()" class="bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 px-3.5 py-2 rounded-lg text-sm font-medium transition">
@@ -207,7 +207,7 @@
         </div>
 
         <button id="btnLockAndGenerate" onclick="lockAndGenerateAllCode()" class="bg-zinc-900 hover:bg-zinc-800 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm transition flex items-center gap-1.5">
-          🔒 鎖定榜單並產生代碼
+          🔒 鎖定全部榜單並產生整合短代碼
         </button>
       </div>
 
@@ -228,7 +228,7 @@
       <div class="bg-white border border-zinc-300 rounded-xl shadow-sm p-4 sm:p-6">
         <h2 class="text-lg font-bold text-zinc-900 mb-1">🎉 群組開獎與自動算分台</h2>
         <p class="text-xs sm:text-sm text-zinc-500 mb-4">
-          把群組裡大家貼的整合短代碼（<code class="bg-zinc-100 px-1 rounded">AR2::...</code>，亦相容舊版 <code class="bg-zinc-100 px-1 rounded">ANIMERANK::...</code>）貼進下方，系統會一次解開該玩家的角色、歌曲與作品榜並完成加總。
+          把群組裡大家貼的加密代碼（<code class="bg-zinc-100 px-1 rounded">ANIMERANK::...</code>）全部貼進下方，系統會一次解開該玩家的角色、歌曲與作品榜並完成加總。
         </p>
 
         <!-- 公開時間設定列 -->
@@ -248,7 +248,7 @@
         <!-- 批次貼上代碼輸入區 -->
         <div class="space-y-2">
           <label for="batchCodeInput" class="block text-sm font-bold text-zinc-800">貼入大家的加密代碼（支援一次貼入多人的代碼）：</label>
-          <textarea id="batchCodeInput" rows="4" placeholder="請將群組裡大家複製的 AR2:: 開頭短代碼貼在這裡..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-3 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
+          <textarea id="batchCodeInput" rows="4" placeholder="請將群組裡大家複製的 ANIMERANK:: 開頭代碼貼在這裡..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-3 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="importBatchCodes()" class="bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold px-4 py-2 rounded-lg transition">
@@ -407,9 +407,9 @@
         <button onclick="closeRestoreCodeModal()" class="text-zinc-400 hover:text-zinc-700 text-sm">✕</button>
       </div>
       <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-        貼上之前鎖定產生的整合短代碼（<code class="bg-zinc-100 px-1 rounded">AR2::...</code>，亦相容舊版 <code class="bg-zinc-100 px-1 rounded">ANIMERANK::...</code>），系統會自動還原暱稱與該代碼內包含的榜單內容。
+        貼上之前鎖定產生的加密代碼（<code class="bg-zinc-100 px-1 rounded">ANIMERANK::...</code>），系統會自動還原暱稱與該代碼內包含的榜單內容（還原後會自動解除鎖定以便繼續編輯）。
       </p>
-      <textarea id="restoreCodeInput" rows="4" placeholder="請貼入 AR2:: 開頭的短代碼..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-3 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
+      <textarea id="restoreCodeInput" rows="4" placeholder="請貼入 ANIMERANK:: 開頭的加密代碼..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-3 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
       <div class="flex justify-end gap-2 pt-1">
         <button onclick="closeRestoreCodeModal()" class="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-sm px-3.5 py-1.5 rounded-lg">取消</button>
         <button onclick="applyRestoreCode()" class="bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold px-4 py-1.5 rounded-lg">確認還原</button>
@@ -532,7 +532,6 @@
             ? parsed.customAnime
             : [];
 
-          // 相容舊版分開鎖定狀態：任一鎖定即視為全部鎖定
           const legacyLocked = Boolean(
             parsed.isAllLocked ||
             parsed.locked?.char ||
@@ -739,6 +738,9 @@
       const safeVal = escapeHtml(selectedValue || '');
       const safePh = escapeHtml(placeholder || '搜尋並選擇作品...');
       const disAttr = disabled ? 'disabled' : '';
+      const stateClass = disabled
+        ? 'bg-zinc-100 text-zinc-700 cursor-not-allowed'
+        : 'bg-white focus:outline-none focus:border-zinc-700';
 
       return `
         <div class="relative w-full" data-dropdown-wrapper="${uid}">
@@ -749,25 +751,28 @@
             placeholder="${safePh}"
             ${disAttr}
             autocomplete="off"
-            onfocus="openAnimeDropdown('${uid}')"
-            oninput="filterAnimeDropdown('${uid}', this.value); ${onChangeExpr}"
-            class="w-full bg-white border border-zinc-300 rounded-lg px-3 py-1.5 pr-7 text-sm focus:outline-none focus:border-zinc-700"
+            ${disabled ? '' : `onfocus="openAnimeDropdown('${uid}')"`}
+            ${disabled ? '' : `oninput="filterAnimeDropdown('${uid}', this.value); ${onChangeExpr}"`}
+            class="w-full border border-zinc-300 rounded-lg px-3 py-1.5 pr-7 text-sm ${stateClass}"
           />
-          <button
-            type="button"
-            tabindex="-1"
-            onclick="toggleAnimeDropdown('${uid}')"
-            class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 text-xs"
-          >▼</button>
-          <div
-            id="${uid}-menu"
-            class="hidden absolute left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-white border border-zinc-300 rounded-lg shadow-lg z-40 divide-y divide-zinc-100 text-sm"
-          ></div>
+          ${disabled ? '' : `
+            <button
+              type="button"
+              tabindex="-1"
+              onclick="toggleAnimeDropdown('${uid}')"
+              class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 text-xs"
+            >▼</button>
+            <div
+              id="${uid}-menu"
+              class="hidden absolute left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-white border border-zinc-300 rounded-lg shadow-lg z-40 divide-y divide-zinc-100 text-sm"
+            ></div>
+          `}
         </div>
       `;
     }
 
     function openAnimeDropdown(uid) {
+      if (appState.isAllLocked) return;
       closeAllAnimeDropdowns(uid);
       const input = document.getElementById(`${uid}-input`);
       const menu = document.getElementById(`${uid}-menu`);
@@ -777,6 +782,7 @@
     }
 
     function toggleAnimeDropdown(uid) {
+      if (appState.isAllLocked) return;
       const menu = document.getElementById(`${uid}-menu`);
       if (!menu) return;
       if (menu.classList.contains('hidden')) {
@@ -787,6 +793,7 @@
     }
 
     function filterAnimeDropdown(uid, query) {
+      if (appState.isAllLocked) return;
       const menu = document.getElementById(`${uid}-menu`);
       if (!menu) return;
       renderAnimeDropdownOptions(uid, query);
@@ -854,7 +861,7 @@
     let canDragCurrentRow = false;
 
     document.addEventListener('pointerdown', (e) => {
-      canDragCurrentRow = Boolean(e.target.closest('.drag-handle'));
+      canDragCurrentRow = !appState.isAllLocked && Boolean(e.target.closest('.drag-handle'));
     });
 
     function getItemLabel(type, index) {
@@ -862,6 +869,7 @@
     }
 
     function swapAnyTwoItems(cat, src, dst) {
+      if (appState.isAllLocked) return;
       if (!src || !dst) return;
       if (src.type === dst.type && src.index === dst.index) return;
 
@@ -902,7 +910,7 @@
     }
 
     function handleRowDragStart(e, type, index) {
-      if (!canDragCurrentRow) {
+      if (appState.isAllLocked || !canDragCurrentRow) {
         e.preventDefault();
         return;
       }
@@ -916,7 +924,7 @@
 
     function handleRowDragOver(e, type, index) {
       e.preventDefault();
-      if (!dragSource || (dragSource.type === type && dragSource.index === index)) return;
+      if (appState.isAllLocked || !dragSource || (dragSource.type === type && dragSource.index === index)) return;
       e.dataTransfer.dropEffect = 'move';
       e.currentTarget.classList.add('drag-over');
     }
@@ -930,6 +938,7 @@
     function handleRowDrop(e, targetType, targetIndex) {
       e.preventDefault();
       e.currentTarget.classList.remove('drag-over');
+      if (appState.isAllLocked) return;
       const src = dragSource;
       dragSource = null;
       if (src) {
@@ -949,6 +958,7 @@
     let touchDragTarget = null;
 
     function handleHandleTouchStart(e, type, index) {
+      if (appState.isAllLocked) return;
       closeAllAnimeDropdowns();
       touchDragSource = { type, index };
       touchDragTarget = null;
@@ -957,7 +967,7 @@
     }
 
     function handleHandleTouchMove(e) {
-      if (!touchDragSource) return;
+      if (appState.isAllLocked || !touchDragSource) return;
       e.preventDefault();
       const touch = e.touches[0];
       const targetEl = document.elementFromPoint(touch.clientX, touch.clientY);
@@ -987,7 +997,7 @@
         el.classList.remove('dragging', 'drag-over');
       });
 
-      if (dst) {
+      if (!appState.isAllLocked && dst) {
         swapAnyTwoItems(appState.currentTab, src, dst);
       }
     }
@@ -1026,37 +1036,44 @@
     }
 
     function handleVoterNameChange(val) {
+      if (appState.isAllLocked) return;
       appState.voterName = val;
       saveStateToStorage();
     }
 
     /**
      * ============================================================================
-     * 6. 渲染 Day 1 ~ Day 3 排名填寫表單
+     * 6. 渲染 Day 1 ~ Day 3 排名填寫表單（鎖定後維持內容唯讀顯示）
      * ============================================================================
      */
     async function renderVotingForm(cat) {
       const meta = CATEGORY_META[cat];
       if (!meta) return;
 
-      document.getElementById('currentCategoryTitle').textContent = meta.title;
-      document.getElementById('currentCategoryDesc').textContent = meta.desc;
-      document.getElementById('voterName').value = appState.voterName || '';
-
       const isLocked = Boolean(appState.isAllLocked);
+      document.getElementById('currentCategoryTitle').textContent = meta.title;
+      document.getElementById('currentCategoryDesc').textContent = isLocked
+        ? '目前為唯讀鎖定狀態，僅供檢視內容；如需修改請點擊上方「🔓 解除鎖定重新編輯」。'
+        : meta.desc;
+
+      const voterInput = document.getElementById('voterName');
+      voterInput.value = appState.voterName || '';
+      voterInput.disabled = isLocked;
+
       const draft = appState.drafts[cat];
 
       const lockedBanner = document.getElementById('lockedOverlayBanner');
       const btnAddSpecial = document.getElementById('btnAddSpecial');
       const btnClearCurrent = document.getElementById('btnClearCurrent');
+      const btnRestoreCode = document.getElementById('btnRestoreCode');
       const btnLock = document.getElementById('btnLockAndGenerate');
 
       if (isLocked) {
         lockedBanner.classList.remove('hidden');
         btnAddSpecial.classList.add('hidden');
         btnClearCurrent.classList.add('hidden');
+        btnRestoreCode.classList.add('hidden');
         btnLock.classList.add('hidden');
-        document.getElementById('notepadPreviewBox').classList.add('hidden');
 
         // 顯示整合了哪些類別
         const filledLabels = ALL_CATEGORIES
@@ -1076,6 +1093,7 @@
         lockedBanner.classList.add('hidden');
         btnAddSpecial.classList.remove('hidden');
         btnClearCurrent.classList.remove('hidden');
+        btnRestoreCode.classList.remove('hidden');
         btnLock.classList.remove('hidden');
       }
 
@@ -1089,49 +1107,48 @@
           rankNum === 3 ? 'bg-amber-700 text-white' :
           'bg-zinc-200 text-zinc-700';
 
-        if (isLocked) {
-          return `
-            <div class="flex items-center gap-2.5 bg-zinc-50 border border-zinc-200 rounded-lg p-2.5">
-              <span class="w-7 h-7 flex items-center justify-center rounded font-bold text-xs ${badgeColor}">${rankNum}</span>
-              <span class="text-xs font-medium text-zinc-500 w-10 text-right">${pts}分</span>
-              <div class="flex-1 text-sm font-mono text-zinc-400 tracking-widest select-none">*** 已鎖定隱藏 ***</div>
-            </div>
-          `;
-        }
-
         let fieldsHTML = '';
         if (cat === 'anime') {
           fieldsHTML = `
             <div class="flex-1">
               ${createSearchableAnimeSelectHTML(
                 item.anime,
-                '搜尋並選擇作品...',
-                `updateRankField('${cat}', ${idx}, 'anime', this.value)`
+                isLocked ? '（未填寫）' : '搜尋並選擇作品...',
+                `updateRankField('${cat}', ${idx}, 'anime', this.value)`,
+                isLocked
               )}
             </div>
           `;
         } else {
-          const namePlaceholder = cat === 'char' ? '輸入角色名稱...' : '輸入歌曲名稱...';
+          const namePlaceholder = isLocked
+            ? '（未填寫）'
+            : (cat === 'char' ? '輸入角色名稱...' : '輸入歌曲名稱...');
+          const inputClass = isLocked
+            ? 'w-full bg-zinc-100 text-zinc-700 cursor-not-allowed border border-zinc-300 rounded-lg px-3 py-1.5 text-sm'
+            : 'w-full bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700';
+
           fieldsHTML = `
             <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input
                 type="text"
                 value="${escapeHtml(item.name || '')}"
                 placeholder="${namePlaceholder}"
-                oninput="updateRankField('${cat}', ${idx}, 'name', this.value)"
-                class="w-full bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700"
+                ${isLocked ? 'disabled' : `oninput="updateRankField('${cat}', ${idx}, 'name', this.value)"`}
+                class="${inputClass}"
               />
               ${createSearchableAnimeSelectHTML(
                 item.anime,
-                '選擇或搜尋所屬作品...',
-                `updateRankField('${cat}', ${idx}, 'anime', this.value)`
+                isLocked ? '（未填寫）' : '選擇或搜尋所屬作品...',
+                `updateRankField('${cat}', ${idx}, 'anime', this.value)`,
+                isLocked
               )}
             </div>
           `;
         }
 
-        return `
-          <div
+        const dragAttrs = isLocked
+          ? ''
+          : `
             data-drag-type="rank"
             data-drag-index="${idx}"
             draggable="true"
@@ -1140,16 +1157,25 @@
             ondragleave="handleRowDragLeave(event)"
             ondrop="handleRowDrop(event, 'rank', ${idx})"
             ondragend="handleRowDragEnd()"
+          `;
+
+        const handleOrLockHTML = isLocked
+          ? `<span title="已鎖定唯讀" class="text-zinc-400 px-1 py-0.5 text-xs">🔒</span>`
+          : `<span
+              title="按住拖曳可與其他名次或特別獎交換"
+              ontouchstart="handleHandleTouchStart(event, 'rank', ${idx})"
+              ontouchmove="handleHandleTouchMove(event)"
+              ontouchend="handleHandleTouchEnd()"
+              class="drag-handle cursor-grab active:cursor-grabbing text-zinc-400 hover:text-zinc-700 px-1 py-0.5 rounded hover:bg-zinc-200/70 font-bold tracking-tighter text-sm"
+            >⋮⋮</span>`;
+
+        return `
+          <div
+            ${dragAttrs}
             class="draggable-row flex items-start sm:items-center gap-2 bg-zinc-50 border border-zinc-200 rounded-lg p-2.5"
           >
             <div class="flex items-center gap-1.5 pt-1 sm:pt-0 select-none">
-              <span
-                title="按住拖曳可與其他名次或特別獎交換"
-                ontouchstart="handleHandleTouchStart(event, 'rank', ${idx})"
-                ontouchmove="handleHandleTouchMove(event)"
-                ontouchend="handleHandleTouchEnd()"
-                class="drag-handle cursor-grab active:cursor-grabbing text-zinc-400 hover:text-zinc-700 px-1 py-0.5 rounded hover:bg-zinc-200/70 font-bold tracking-tighter text-sm"
-              >⋮⋮</span>
+              ${handleOrLockHTML}
               <span class="w-7 h-7 flex items-center justify-center rounded font-bold text-xs ${badgeColor}">${rankNum}</span>
               <span class="text-xs font-medium text-zinc-500 w-9 text-right">${pts}分</span>
             </div>
@@ -1160,69 +1186,12 @@
 
       const specialContainer = document.getElementById('specialListContainer');
       if (draft.specials.length === 0) {
-        specialContainer.innerHTML = `<p class="text-xs text-zinc-400 py-2">尚未新增特別獎（點擊右上方「+ 新增特別獎」即可新增）。</p>`;
+        specialContainer.innerHTML = `<p class="text-xs text-zinc-400 py-2">${isLocked ? '本榜單未填寫特別獎。' : '尚未新增特別獎（點擊右上方「+ 新增特別獎」即可新增）。'}</p>`;
       } else {
         specialContainer.innerHTML = draft.specials.map((sp, sIdx) => {
-
-          if (isLocked) {
-            return `
-              <div class="flex items-center gap-2.5 bg-zinc-50 border border-zinc-200 rounded-lg p-2.5">
-                <span class="text-xs font-bold text-zinc-500 px-2 py-0.5 bg-zinc-200 rounded">特別獎 1分</span>
-                <div class="flex-1 text-sm font-mono text-zinc-400 tracking-widest select-none">*** 已鎖定隱藏 ***</div>
-              </div>
-            `;
-          }
-
-          const handleHTML = `
-            <span
-              title="按住拖曳可與其他特別獎或 1~10 名交換"
-              ontouchstart="handleHandleTouchStart(event, 'special', ${sIdx})"
-              ontouchmove="handleHandleTouchMove(event)"
-              ontouchend="handleHandleTouchEnd()"
-              class="drag-handle cursor-grab active:cursor-grabbing text-zinc-400 hover:text-zinc-700 px-1 py-0.5 rounded hover:bg-zinc-200/70 font-bold tracking-tighter text-sm select-none self-start sm:self-center"
-            >⋮⋮</span>
-          `;
-
-          if (cat === 'anime') {
-            return `
-              <div
-                data-drag-type="special"
-                data-drag-index="${sIdx}"
-                draggable="true"
-                ondragstart="handleRowDragStart(event, 'special', ${sIdx})"
-                ondragover="handleRowDragOver(event, 'special', ${sIdx})"
-                ondragleave="handleRowDragLeave(event)"
-                ondrop="handleRowDrop(event, 'special', ${sIdx})"
-                ondragend="handleRowDragEnd()"
-                class="draggable-row flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-zinc-50 border border-zinc-200 rounded-lg p-2.5"
-              >
-                <div class="flex items-center gap-2">
-                  ${handleHTML}
-                  <input
-                    type="text"
-                    value="${escapeHtml(sp.award || '')}"
-                    placeholder="自訂獎項名稱"
-                    oninput="updateSpecialField('${cat}', ${sIdx}, 'award', this.value)"
-                    class="flex-1 sm:w-44 bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700"
-                  />
-                </div>
-                <div class="flex-1">
-                  ${createSearchableAnimeSelectHTML(
-                    sp.anime,
-                    '搜尋並選擇作品...',
-                    `updateSpecialField('${cat}', ${sIdx}, 'anime', this.value)`
-                  )}
-                </div>
-                <button onclick="removeSpecialAwardRow('${cat}', ${sIdx})" class="text-xs text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded border border-zinc-200 bg-white self-end sm:self-auto">
-                  刪除
-                </button>
-              </div>
-            `;
-          }
-
-          const itemPh = cat === 'char' ? '輸入角色名稱...' : '輸入歌曲名稱...';
-          return `
-            <div
+          const dragAttrs = isLocked
+            ? ''
+            : `
               data-drag-type="special"
               data-drag-index="${sIdx}"
               draggable="true"
@@ -1231,6 +1200,65 @@
               ondragleave="handleRowDragLeave(event)"
               ondrop="handleRowDrop(event, 'special', ${sIdx})"
               ondragend="handleRowDragEnd()"
+            `;
+
+          const handleHTML = isLocked
+            ? `<span title="已鎖定唯讀" class="text-zinc-400 px-1 py-0.5 text-xs select-none self-start sm:self-center">🔒</span>`
+            : `<span
+                title="按住拖曳可與其他特別獎或 1~10 名交換"
+                ontouchstart="handleHandleTouchStart(event, 'special', ${sIdx})"
+                ontouchmove="handleHandleTouchMove(event)"
+                ontouchend="handleHandleTouchEnd()"
+                class="drag-handle cursor-grab active:cursor-grabbing text-zinc-400 hover:text-zinc-700 px-1 py-0.5 rounded hover:bg-zinc-200/70 font-bold tracking-tighter text-sm select-none self-start sm:self-center"
+              >⋮⋮</span>`;
+
+          const awardInputClass = isLocked
+            ? 'flex-1 sm:w-40 bg-zinc-100 text-zinc-700 cursor-not-allowed border border-zinc-300 rounded-lg px-3 py-1.5 text-sm'
+            : 'flex-1 sm:w-40 bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700';
+
+          const deleteBtnHTML = isLocked
+            ? ''
+            : `<button onclick="removeSpecialAwardRow('${cat}', ${sIdx})" class="text-xs text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded border border-zinc-200 bg-white self-end sm:self-auto">刪除</button>`;
+
+          if (cat === 'anime') {
+            return `
+              <div
+                ${dragAttrs}
+                class="draggable-row flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-zinc-50 border border-zinc-200 rounded-lg p-2.5"
+              >
+                <div class="flex items-center gap-2">
+                  ${handleHTML}
+                  <input
+                    type="text"
+                    value="${escapeHtml(sp.award || '')}"
+                    placeholder="${isLocked ? '特別獎' : '自訂獎項名稱'}"
+                    ${isLocked ? 'disabled' : `oninput="updateSpecialField('${cat}', ${sIdx}, 'award', this.value)"`}
+                    class="${awardInputClass}"
+                  />
+                </div>
+                <div class="flex-1">
+                  ${createSearchableAnimeSelectHTML(
+                    sp.anime,
+                    isLocked ? '（未填寫）' : '搜尋並選擇作品...',
+                    `updateSpecialField('${cat}', ${sIdx}, 'anime', this.value)`,
+                    isLocked
+                  )}
+                </div>
+                ${deleteBtnHTML}
+              </div>
+            `;
+          }
+
+          const itemPh = isLocked
+            ? '（未填寫）'
+            : (cat === 'char' ? '輸入角色名稱...' : '輸入歌曲名稱...');
+          const itemInputClass = isLocked
+            ? 'sm:w-44 bg-zinc-100 text-zinc-700 cursor-not-allowed border border-zinc-300 rounded-lg px-3 py-1.5 text-sm'
+            : 'sm:w-44 bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700';
+
+          return `
+            <div
+              ${dragAttrs}
               class="draggable-row flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-zinc-50 border border-zinc-200 rounded-lg p-2.5"
             >
               <div class="flex items-center gap-2">
@@ -1238,28 +1266,27 @@
                 <input
                   type="text"
                   value="${escapeHtml(sp.award || '')}"
-                  placeholder="自訂獎項名稱"
-                  oninput="updateSpecialField('${cat}', ${sIdx}, 'award', this.value)"
-                  class="flex-1 sm:w-40 bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700"
+                  placeholder="${isLocked ? '特別獎' : '自訂獎項名稱'}"
+                  ${isLocked ? 'disabled' : `oninput="updateSpecialField('${cat}', ${sIdx}, 'award', this.value)"`}
+                  class="${awardInputClass}"
                 />
               </div>
               <input
                 type="text"
                 value="${escapeHtml(sp.name || '')}"
                 placeholder="${itemPh}"
-                oninput="updateSpecialField('${cat}', ${sIdx}, 'name', this.value)"
-                class="sm:w-44 bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700"
+                ${isLocked ? 'disabled' : `oninput="updateSpecialField('${cat}', ${sIdx}, 'name', this.value)"`}
+                class="${itemInputClass}"
               />
               <div class="flex-1">
                 ${createSearchableAnimeSelectHTML(
                   sp.anime,
-                  '選擇或搜尋所屬作品...',
-                  `updateSpecialField('${cat}', ${sIdx}, 'anime', this.value)`
+                  isLocked ? '（未填寫）' : '選擇或搜尋所屬作品...',
+                  `updateSpecialField('${cat}', ${sIdx}, 'anime', this.value)`,
+                  isLocked
                 )}
               </div>
-              <button onclick="removeSpecialAwardRow('${cat}', ${sIdx})" class="text-xs text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded border border-zinc-200 bg-white self-end sm:self-auto">
-                刪除
-              </button>
+              ${deleteBtnHTML}
             </div>
           `;
         }).join('');
@@ -1267,11 +1294,13 @@
     }
 
     function updateRankField(cat, index, field, value) {
+      if (appState.isAllLocked) return;
       appState.drafts[cat].ranks[index][field] = value;
       saveStateToStorage();
     }
 
     function addSpecialAwardRow() {
+      if (appState.isAllLocked) return;
       const cat = appState.currentTab;
       if (!appState.drafts[cat]) return;
       appState.drafts[cat].specials.push({ award: '', name: '', anime: '' });
@@ -1280,6 +1309,7 @@
     }
 
     function updateSpecialField(cat, index, field, value) {
+      if (appState.isAllLocked) return;
       if (appState.drafts[cat]?.specials[index]) {
         appState.drafts[cat].specials[index][field] = value;
         saveStateToStorage();
@@ -1287,6 +1317,7 @@
     }
 
     function removeSpecialAwardRow(cat, index) {
+      if (appState.isAllLocked) return;
       if (appState.drafts[cat]?.specials) {
         appState.drafts[cat].specials.splice(index, 1);
         saveStateToStorage();
@@ -1295,6 +1326,7 @@
     }
 
     function confirmClearCurrent() {
+      if (appState.isAllLocked) return;
       const cat = appState.currentTab;
       openConfirmModal(
         '清空本頁重填',
@@ -1384,11 +1416,10 @@
 
     /**
      * ============================================================================
-     * 8. 整合版短代碼壓縮編碼（AR2::）與舊版（ANIMERANK::）相容解碼
+     * 8. 統一 ANIMERANK:: 前綴的精簡壓縮編碼與向下相容解碼
      * ============================================================================
      */
-    const SHORT_PREFIX = 'AR2::';
-    const LEGACY_PREFIX = 'ANIMERANK::';
+    const CIPHER_PREFIX = 'ANIMERANK::';
 
     function draftHasAnyEntry(draft) {
       if (!draft) return false;
@@ -1442,13 +1473,6 @@
       return new Uint8Array(buf);
     }
 
-    /**
-     * 精簡陣列結構：
-     * [2, voterName, { c: [ranks, specials], s: [ranks, specials], a: [ranks, specials] }]
-     * - 每個 rank 項目：角色/歌曲為 [name, anime]（尾端空字串省略），作品榜為純字串 anime
-     * - 尾端連續空白名次直接裁切省略
-     * - 每個 special 項目：角色/歌曲為 [award, name, anime]（預設「特別獎」省略為空），作品榜為 [award, anime]
-     */
     function packCategoryCompact(cat, draft) {
       const packedRanks = (draft.ranks || []).map(r => {
         const n = (r.name || '').trim();
@@ -1526,7 +1550,7 @@
     }
 
     /**
-     * 將目前三個榜單整合成一組壓縮短代碼（回傳 AR2::z... 或 AR2::u...）
+     * 將目前三個榜單整合成一組壓縮短代碼（回傳 ANIMERANK::z... 或 ANIMERANK::u...）
      */
     async function encodeAllBallotsToShortCipher() {
       const voter = (appState.voterName || '').trim() || '匿名朋友';
@@ -1546,41 +1570,39 @@
       try {
         const compressed = await deflateRawBytes(utf8Bytes);
         if (compressed && compressed.length < utf8Bytes.length) {
-          return SHORT_PREFIX + 'z' + uint8ToBase64Url(compressed);
+          return CIPHER_PREFIX + 'z' + uint8ToBase64Url(compressed);
         }
       } catch (e) {
         console.warn('Deflate 壓縮略過，改用未壓縮精簡格式:', e);
       }
 
-      return SHORT_PREFIX + 'u' + uint8ToBase64Url(utf8Bytes);
+      return CIPHER_PREFIX + 'u' + uint8ToBase64Url(utf8Bytes);
     }
 
     /**
-     * 解析代碼（支援新版整合 AR2:: 與舊版單頁 ANIMERANK::），統一回傳 Ballot 物件陣列
+     * 解析代碼（統一支援 ANIMERANK::z... 壓縮整合格式、ANIMERANK::u... 未壓縮整合格式、以及舊版 ANIMERANK::eyJ... JSON 單頁格式）
      */
     async function decodeAnyCipherToBallots(token) {
       const trimmed = (token || '').trim();
+      if (!trimmed.startsWith(CIPHER_PREFIX)) {
+        throw new Error('代碼必須以 ANIMERANK:: 開頭');
+      }
 
-      // 1. 新版整合短代碼 AR2::
-      if (trimmed.startsWith(SHORT_PREFIX)) {
-        const body = trimmed.slice(SHORT_PREFIX.length);
-        const mode = body[0];
+      const body = trimmed.slice(CIPHER_PREFIX.length);
+      if (!body) throw new Error('代碼內容為空');
+
+      const mode = body[0];
+
+      // 1. 新式精簡整合格式（z = deflate 壓縮 + base64url, u = 未壓縮 + base64url）
+      if (mode === 'z' || mode === 'u') {
         const b64Part = body.slice(1);
         const rawBytes = base64UrlToUint8(b64Part);
-
-        let jsonBytes;
-        if (mode === 'z') {
-          jsonBytes = await inflateRawBytes(rawBytes);
-        } else if (mode === 'u') {
-          jsonBytes = rawBytes;
-        } else {
-          throw new Error('未知的短代碼壓縮格式');
-        }
-
+        const jsonBytes = mode === 'z' ? await inflateRawBytes(rawBytes) : rawBytes;
         const jsonStr = new TextDecoder().decode(jsonBytes);
         const arr = JSON.parse(jsonStr);
+
         if (!Array.isArray(arr) || arr[0] !== 2 || typeof arr[2] !== 'object') {
-          throw new Error('無效的 AR2 結構');
+          throw new Error('無效的整合榜單結構');
         }
 
         const voter = String(arr[1] || '匿名朋友');
@@ -1607,27 +1629,22 @@
         return resultBallots;
       }
 
-      // 2. 舊版單頁代碼 ANIMERANK::
-      if (trimmed.startsWith(LEGACY_PREFIX)) {
-        const cleaned = trimmed.slice(LEGACY_PREFIX.length);
-        const binary = atob(cleaned);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
-        const jsonStr = new TextDecoder().decode(bytes);
-        const obj = JSON.parse(jsonStr);
-        if (!obj || !ALL_CATEGORIES.includes(obj.cat) || !Array.isArray(obj.ranks)) {
-          throw new Error('無效的舊版榜單結構');
-        }
-        return [obj];
+      // 2. 舊版單頁 Base64 JSON 格式
+      const binary = atob(body);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
       }
-
-      throw new Error('不支援的代碼前綴');
+      const jsonStr = new TextDecoder().decode(bytes);
+      const obj = JSON.parse(jsonStr);
+      if (!obj || !ALL_CATEGORIES.includes(obj.cat) || !Array.isArray(obj.ranks)) {
+        throw new Error('無效的舊版榜單結構');
+      }
+      return [obj];
     }
 
     function extractAllCodeTokens(rawText) {
-      const regex = /(?:AR2::[A-Za-z0-9\-_]+|ANIMERANK::[A-Za-z0-9+/=]+)/g;
+      const regex = /ANIMERANK::[A-Za-z0-9\-_+/=]+/g;
       return (rawText || '').match(regex) || [];
     }
 
@@ -1645,7 +1662,7 @@
       const raw = document.getElementById('restoreCodeInput').value || '';
       const tokens = extractAllCodeTokens(raw);
       if (tokens.length === 0) {
-        showToast('⚠️ 找不到有效的加密代碼（需包含 AR2:: 或 ANIMERANK:: 開頭字串）');
+        showToast('⚠️ 找不到有效的加密代碼（需包含 ANIMERANK:: 開頭字串）');
         return;
       }
 
@@ -1718,13 +1735,13 @@
       const code = document.getElementById('cipherCodeOutput').value;
       copyTextToClipboard(code);
       const labelStr = filledCats.map(c => CATEGORY_META[c].shortName).join('、');
-      showToast(`🔒 已鎖定（${labelStr}）並複製整合短代碼（共 ${code.length} 字元）！`);
+      showToast(`🔒 已鎖定為唯讀狀態（${labelStr}）並複製整合短代碼（共 ${code.length} 字元）！`);
     }
 
     function unlockAllCategories() {
       openConfirmModal(
         '解除全部鎖定',
-        '解除鎖定後會重新顯示角色、歌曲與作品榜的內容並允許修改，確定要解鎖嗎？',
+        '解除鎖定後將恢復角色、歌曲與作品榜的編輯權限，確定要解鎖嗎？',
         () => {
           appState.isAllLocked = false;
           saveStateToStorage();
@@ -1788,7 +1805,7 @@
       const matches = extractAllCodeTokens(raw);
 
       if (matches.length === 0) {
-        showToast('⚠️ 找不到有效的加密代碼（需包含 AR2:: 或 ANIMERANK:: 開頭字串）');
+        showToast('⚠️ 找不到有效的加密代碼（需包含 ANIMERANK:: 開頭字串）');
         return;
       }
 
