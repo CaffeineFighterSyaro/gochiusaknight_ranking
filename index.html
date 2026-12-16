@@ -123,12 +123,12 @@
     <!-- ==================== 投票填寫三欄工作區 ==================== -->
     <section id="votingWorkspace" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 
-      <!-- 左側獨立區塊：三榜共用草稿清單 -->
+      <!-- 左側獨立區塊：我的清單 -->
       <aside class="xl:col-span-3 bg-white border border-zinc-300 rounded-xl shadow-sm p-4 xl:sticky xl:top-28 flex flex-col max-h-[calc(100vh-8rem)]">
         <div class="flex items-center justify-between pb-3 mb-3 border-b border-zinc-200">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-zinc-900 flex items-center gap-1.5">
-              <span>📝 草稿清單（三榜共用）</span>
+              <span>📝 我的清單</span>
               <span id="draftPoolCountBadge" class="text-xs font-medium bg-zinc-100 border border-zinc-300 text-zinc-700 px-2 py-0.5 rounded-full">0 部</span>
             </h3>
             <p class="text-xs text-zinc-500 mt-0.5">單季保留季別，同年度多筆自動合併；1~10 名滿後轉特別獎</p>
@@ -138,9 +138,9 @@
           </button>
         </div>
 
-        <!-- 草稿清單列表 -->
+        <!-- 我的清單列表 -->
         <div id="draftPoolListContainer" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[160px]">
-          <p class="text-xs text-zinc-400 py-8 text-center">尚無草稿作品，可從右側作品清單點擊「+」加入。</p>
+          <p class="text-xs text-zinc-400 py-8 text-center">尚無我的作品，可從右側作品清單點擊「+」加入。</p>
         </div>
       </aside>
 
@@ -168,7 +168,7 @@
                 <span>🔒 全部榜單已鎖定為唯讀模式（算分代碼）</span>
               </div>
               <p class="text-zinc-300 text-xs sm:text-sm mt-1">
-                下方名單已鎖定無法修改，產生的短代碼僅包含算分所需榜單內容（不含草稿與編輯面板記錄），可直接貼到群組開獎。
+                下方名單已鎖定無法修改，產生的短代碼僅包含算分所需榜單內容（不含我的清單與編輯面板記錄），可直接貼到群組開獎。
               </p>
             </div>
             <button onclick="unlockAllCategories()" class="bg-zinc-700 hover:bg-zinc-600 text-white text-xs sm:text-sm px-3.5 py-2 rounded-lg border border-zinc-500 whitespace-nowrap transition">
@@ -240,10 +240,10 @@
           <div class="flex items-center justify-between gap-2">
             <h3 id="rightPanelYearTitle" class="text-sm sm:text-base font-bold text-zinc-900">📚 2026年 作品一覽</h3>
             <a id="wikiYearPageLink" href="https://zh.wikipedia.org/zh-tw/2026%E5%B9%B4%E6%97%A5%E6%9C%AC%E5%8B%95%E7%95%AB%E5%88%97%E8%A1%A8" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 hover:underline shrink-0">
-              維基總表 ↗
+              來源 ↗
             </a>
           </div>
-          <p class="text-xs text-zinc-500 mt-0.5">保留維基原始條目；點擊另開維基，按「+」加入草稿</p>
+          <p class="text-xs text-zinc-500 mt-0.5">保留維基原始條目；點擊另開維基，按「+」加入我的清單</p>
 
           <!-- 快速搜尋過濾框 -->
           <div class="mt-2.5 relative">
@@ -452,7 +452,7 @@
         <button onclick="closeWorkspaceBackupModal()" class="text-zinc-400 hover:text-zinc-700 text-sm">✕</button>
       </div>
       <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-        此代碼專門用來備份或還原<strong>整個編輯面板</strong>（包含草稿清單、選擇年份、本年手動新增作品、三榜填寫內容與鎖定狀態），與群組開獎用的「算分代碼」分開。
+        此代碼專門用來備份或還原<strong>整個編輯面板</strong>（包含我的清單、選擇年份、本年手動新增作品、三榜填寫內容與鎖定狀態），與群組開獎用的「算分代碼」分開。
       </p>
 
       <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-2">
@@ -690,7 +690,7 @@
 
     /**
      * ============================================================================
-     * 2. 單季保留／同年度多筆自動合併、草稿並列排序與榜單邏輯
+     * 2. 單季保留／同年度多筆自動合併、我的清單並列排序與榜單邏輯
      * ============================================================================
      */
     function normalizeText(str) {
@@ -731,7 +731,7 @@
     }
 
     /**
-     * 取得作品的基底歸類鍵值（用於草稿並列排序、同年度筆數統計與防重複檢查）
+     * 取得作品的基底歸類鍵值（用於我的清單並列排序、同年度筆數統計與防重複檢查）
      */
     function getBaseAnimeCanonical(rawTitle, aliasLookup = null) {
       const cleaned = normalizeText(rawTitle);
@@ -756,7 +756,7 @@
     }
 
     /**
-     * 統計在目前選擇年度作品庫與草稿清單中，同一部作品基底共出現了幾筆不同條目
+     * 統計在目前選擇年度作品庫與我的清單中，同一部作品基底共出現了幾筆不同條目
      * （例如 2026 年只有「地獄樂（第2期）」一筆時回傳 1；若有「第2期上半」與「第2期下半」兩筆時回傳 2）
      */
     function countDistinctTitlesInActiveYearForBase(rawTitle) {
@@ -888,10 +888,10 @@
         .replace(/\s+/g, ' ')
         .trim();
       if (!cleaned) return '其他作品';
-      if (/1月|冬季|冬番/.test(cleaned)) return '❄️ 1月－3月（冬番）';
-      if (/4月|春季|春番/.test(cleaned)) return '🌸 4月－6月（春番）';
-      if (/7月|夏季|夏番/.test(cleaned)) return '☀️ 7月－9月（夏番）';
-      if (/10月|秋季|秋番/.test(cleaned)) return '🍁 10月－12月（秋番）';
+      if (/1月|冬季|冬番/.test(cleaned)) return '❄️ 1月（冬番）';
+      if (/4月|春季|春番/.test(cleaned)) return '🌸 4月（春番）';
+      if (/7月|夏季|夏番/.test(cleaned)) return '☀️ 7月（夏番）';
+      if (/10月|秋季|秋番/.test(cleaned)) return '🍁 10月（秋番）';
       return cleaned;
     }
 
@@ -1088,7 +1088,7 @@
 
     /**
      * ============================================================================
-     * 4. 右側季節作品一覽 & 左側三榜共用草稿清單邏輯
+     * 4. 右側季節作品一覽 & 左側三榜共用我的清單邏輯
      * ============================================================================
      */
     function buildWikiUrl(wikiTitle) {
@@ -1206,7 +1206,7 @@
           <button
             type="button"
             onclick="addToDraftPool('${escapeJsString(title)}')"
-            title="${inPool ? '已在草稿清單中' : '加入左側草稿清單（同作自動並列）'}"
+            title="${inPool ? '已在我的清單中' : '加入左側我的清單（同作自動並列）'}"
             class="w-6 h-6 rounded-md border text-xs font-bold flex items-center justify-center shrink-0 transition ${
               inPool
                 ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
@@ -1254,7 +1254,7 @@
       }
 
       if (appState.draftPool.includes(title)) {
-        showToast(`ℹ️ 「${title}」已經在草稿清單中了`);
+        showToast(`ℹ️ 「${title}」已經在我的清單中了`);
         return;
       }
 
@@ -1263,7 +1263,7 @@
       saveStateToStorage();
       renderDraftPoolPanel();
       renderRightSeasonalPanel();
-      showToast(`➕ 已將「${title}」加入草稿清單`);
+      showToast(`➕ 已將「${title}」加入我的清單`);
     }
 
     function removeFromDraftPool(index) {
@@ -1274,7 +1274,7 @@
       renderDraftPoolPanel();
       renderRightSeasonalPanel();
       if (removed.length > 0) {
-        showToast(`🗑️ 已從草稿清單移除「${removed[0]}」`);
+        showToast(`🗑️ 已從我的清單移除「${removed[0]}」`);
       }
     }
 
@@ -1283,14 +1283,14 @@
       if (list.length === 0) return;
 
       openConfirmModal(
-        '清空草稿清單',
-        `確定要清空草稿清單中的全部 ${list.length} 部作品嗎？`,
+        '清空我的清單',
+        `確定要清空我的清單中的全部 ${list.length} 部作品嗎？`,
         () => {
           appState.draftPool = [];
           saveStateToStorage();
           renderDraftPoolPanel();
           renderRightSeasonalPanel();
-          showToast('🗑️ 已清空草稿清單');
+          showToast('🗑️ 已清空我的清單');
         }
       );
     }
@@ -1353,7 +1353,7 @@
       if (list.length === 0) {
         container.innerHTML = `
           <p class="text-xs text-zinc-400 py-8 text-center leading-relaxed">
-            目前草稿清單是空的。<br>
+            目前我的清單是空的。<br>
             可在右側作品一覽按「+」紀錄作品。
           </p>
         `;
@@ -1403,7 +1403,7 @@
               <button
                 type="button"
                 onclick="removeFromDraftPool(${idx})"
-                title="從草稿移除"
+                title="從我的清單移除"
                 class="text-xs text-zinc-400 hover:text-red-600 px-1 py-0.5 rounded"
               >✕</button>
             </div>
@@ -1526,7 +1526,7 @@
               <span>${escapeHtml(title)}</span>
               ${showMergedHint ? `<span class="text-[11px] text-zinc-500 ml-1">→ 合併為「${escapeHtml(merged)}」</span>` : ''}
             </div>
-            ${isDraftItem ? '<span class="text-[10px] bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded shrink-0">草稿</span>' : ''}
+            ${isDraftItem ? '<span class="text-[10px] bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded shrink-0">📝</span>' : ''}
           </button>
         `;
       }).join('');
@@ -1895,7 +1895,7 @@
 
       const specialContainer = document.getElementById('specialListContainer');
       if (draft.specials.length === 0) {
-        specialContainer.innerHTML = `<p class="text-xs text-zinc-400 py-2">${isLocked ? '本榜單未填寫特別獎。' : '尚未新增特別獎（點擊右上方「+ 新增特別獎」或草稿填入後 1~10 名已滿時會自動加入）。'}</p>`;
+        specialContainer.innerHTML = `<p class="text-xs text-zinc-400 py-2">${isLocked ? '本榜單未填寫特別獎。' : '尚未新增特別獎（點擊右上方「+ 新增特別獎」或我的清單填入後 1~10 名已滿時會自動加入）。'}</p>`;
       } else {
         specialContainer.innerHTML = draft.specials.map((sp, sIdx) => {
           const dragAttrs = isLocked
