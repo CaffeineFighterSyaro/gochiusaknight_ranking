@@ -61,7 +61,7 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="openWorkspaceBackupModal()" class="text-xs sm:text-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-300 px-3 py-1.5 rounded font-medium transition flex items-center gap-1">
-          💾 面板記錄代碼
+          💾 保存/匯入
         </button>
         <button onclick="downloadSelfHTML()" class="text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded font-medium shadow-sm transition flex items-center gap-1">
           ⬇️ 下載 index.html
@@ -448,7 +448,7 @@
   <div id="workspaceBackupModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white border border-zinc-300 rounded-xl max-w-xl w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-zinc-900">💾 儲存/匯入（整個面板編輯記錄）</h3>
+        <h3 class="text-base font-bold text-zinc-900">💾 保存/匯入（整個面板編輯記錄）</h3>
         <button onclick="closeWorkspaceBackupModal()" class="text-zinc-400 hover:text-zinc-700 text-sm">✕</button>
       </div>
       <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
@@ -457,7 +457,7 @@
 
       <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-zinc-700">1. 儲存/匯入：</span>
+          <span class="text-xs font-bold text-zinc-700">1. 當前面板記錄代碼：</span>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="refreshAndCopyWorkspaceCode()" class="text-xs bg-zinc-900 hover:bg-zinc-800 text-white font-bold px-2.5 py-1 rounded transition">
               📋 產生並複製記錄代碼
@@ -468,7 +468,7 @@
       </div>
 
       <div class="space-y-1.5">
-        <label for="workspaceBackupImportInput" class="block text-xs font-bold text-zinc-700">2. 貼上先前儲存的面板記錄代碼以還原：</label>
+        <label for="workspaceBackupImportInput" class="block text-xs font-bold text-zinc-700">2. 貼上先前保存的面板記錄代碼以還原：</label>
         <textarea id="workspaceBackupImportInput" rows="3" placeholder="請貼入 ANIMERANK_SAVE:: 開頭的面板記錄代碼..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-2.5 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
       </div>
 
