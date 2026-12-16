@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head>
+<html lang="zh-Hant">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>兔兔盃作品人氣大賞工具</title>
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 載入 Google Fonts (Inter & Noto Sans TC) -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Inter', 'Noto Sans TC', sans-serif;
       background-color: #f4f4f5;
       color: #18181b;
     }
-    /* 自訂捲軸 */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -31,7 +31,6 @@
     .notepad-font {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", "Noto Sans TC", monospace;
     }
-    /* 拖曳交換樣式（適用於 1~10 名與特別獎） */
     .draggable-row {
       transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
@@ -54,52 +53,45 @@
 
   <!-- 頂部導覽與工具列 -->
   <header class="bg-white border-b border-zinc-300 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <span class="bg-zinc-900 text-white text-sm font-bold px-2.5 py-1 rounded">ぴょんぴょん</span>
         <h1 class="text-lg sm:text-xl font-bold tracking-tight text-zinc-900">兔兔盃作品人氣大賞工具</h1>
       </div>
 
-      <button onclick="downloadSelfHTML()" class="text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded font-medium shadow-sm transition flex items-center gap-1">
-        ⬇️ 下載 index.html
-      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openWorkspaceBackupModal()" class="text-xs sm:text-sm bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-300 px-3 py-1.5 rounded font-medium transition flex items-center gap-1">
+          💾 面板記錄代碼
+        </button>
+        <button onclick="downloadSelfHTML()" class="text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded font-medium shadow-sm transition flex items-center gap-1">
+          ⬇️ 下載 index.html
+        </button>
+      </div>
     </div>
 
-    <!-- 維基百科作品庫載入列 -->
+    <!-- 維基百科作品庫載入列（動態年份下拉選單） -->
     <div class="bg-zinc-100 border-t border-zinc-200">
-      <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span class="font-medium text-zinc-700">作品資料庫：</span>
-          <div id="wikiYearCheckboxes" class="flex flex-wrap items-center gap-2">
-            <label class="inline-flex items-center gap-1 bg-white border border-zinc-300 rounded px-2 py-1 text-xs sm:text-sm text-zinc-800 cursor-pointer hover:bg-zinc-50 select-none">
-              <input type="checkbox" value="2026" checked="" onchange="handleYearCheckboxChange(this)" class="rounded border-zinc-400 text-zinc-900 focus:ring-0">
-              <span>2026年</span>
-            </label>
-            <label class="inline-flex items-center gap-1 bg-white border border-zinc-300 rounded px-2 py-1 text-xs sm:text-sm text-zinc-800 cursor-pointer hover:bg-zinc-50 select-none">
-              <input type="checkbox" value="2025" onchange="handleYearCheckboxChange(this)" class="rounded border-zinc-400 text-zinc-900 focus:ring-0">
-              <span>2025年</span>
-            </label>
-            <label class="inline-flex items-center gap-1 bg-white border border-zinc-300 rounded px-2 py-1 text-xs sm:text-sm text-zinc-800 cursor-pointer hover:bg-zinc-50 select-none">
-              <input type="checkbox" value="2024" onchange="handleYearCheckboxChange(this)" class="rounded border-zinc-400 text-zinc-900 focus:ring-0">
-              <span>2024年</span>
-            </label>
-            <label class="inline-flex items-center gap-1 bg-white border border-zinc-300 rounded px-2 py-1 text-xs sm:text-sm text-zinc-800 cursor-pointer hover:bg-zinc-50 select-none">
-              <input type="checkbox" value="2023" onchange="handleYearCheckboxChange(this)" class="rounded border-zinc-400 text-zinc-900 focus:ring-0">
-              <span>2023年</span>
-            </label>
-          </div>
-          <button type="button" onclick="refreshSelectedYears()" title="重新從維基百科抓取已勾選年份的完整名稱" class="bg-white hover:bg-zinc-200 border border-zinc-300 text-zinc-700 px-2 py-1 rounded text-xs font-medium transition">
+      <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="wikiYearSelect" class="font-medium text-zinc-700">作品資料庫：</label>
+          <select
+            id="wikiYearSelect"
+            onchange="handleYearSelectChange(this.value)"
+            class="bg-white border border-zinc-300 rounded-lg px-3 py-1 text-xs sm:text-sm font-medium text-zinc-800 focus:outline-none focus:border-zinc-600 cursor-pointer"
+          ></select>
+
+          <button type="button" onclick="refreshCurrentYear()" title="重新從維基百科抓取目前選擇年份的完整名稱" class="bg-white hover:bg-zinc-200 border border-zinc-300 text-zinc-700 px-2.5 py-1 rounded-lg text-xs font-medium transition">
             🔄 重新抓取
           </button>
           <span id="wikiLoadingIndicator" class="text-xs text-zinc-600 font-medium hidden">⏳ 抓取中...</span>
-          <span id="animeCountBadge" class="text-xs bg-white border border-zinc-300 text-zinc-700 px-2 py-0.5 rounded-full">已載入 0 部作品</span>
+          <span id="animeCountBadge" class="text-xs bg-white border border-zinc-300 text-zinc-700 px-2.5 py-0.5 rounded-full">已載入 0 部作品</span>
         </div>
 
-        <!-- 手動補充作品 -->
+        <!-- 手動補充作品（僅加入目前選擇的年份資料庫） -->
         <div class="flex items-center gap-1.5 w-full sm:w-auto">
-          <input id="customAnimeInput" type="text" placeholder="找不到作品？輸入名稱手動新增..." class="flex-1 sm:w-56 bg-white border border-zinc-300 rounded px-2.5 py-1 text-xs sm:text-sm focus:outline-none focus:border-zinc-500" onkeydown="if(event.key==='Enter') addCustomAnime()">
-          <button onclick="addCustomAnime()" class="bg-white hover:bg-zinc-200 border border-zinc-300 text-zinc-800 px-2.5 py-1 rounded text-xs sm:text-sm font-medium whitespace-nowrap transition">
-            + 加入選單
+          <input id="customAnimeInput" type="text" placeholder="找不到作品？新增至目前年份資料庫..." class="flex-1 sm:w-60 bg-white border border-zinc-300 rounded-lg px-2.5 py-1 text-xs sm:text-sm focus:outline-none focus:border-zinc-500" onkeydown="if(event.key==='Enter') addCustomAnime()">
+          <button onclick="addCustomAnime()" class="bg-white hover:bg-zinc-200 border border-zinc-300 text-zinc-800 px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">
+            + 加入本年選單
           </button>
         </div>
       </div>
@@ -107,13 +99,13 @@
   </header>
 
   <!-- 主要內容區 -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-5">
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-4 py-5">
 
     <!-- 全域提示訊息條 -->
     <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-zinc-900 text-white px-4 py-2.5 rounded-lg shadow-lg text-sm font-medium transition-opacity duration-200"></div>
 
     <!-- 四大主要頁籤 -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+    <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
       <button onclick="switchTab('char')" id="tab-char" class="tab-btn py-2.5 px-3 rounded-lg border border-zinc-900 bg-zinc-900 text-white text-sm font-bold transition text-center shadow-sm">
         Day 1：角色榜
       </button>
@@ -128,107 +120,165 @@
       </button>
     </div>
 
-    <!-- ==================== 投票填寫區 (Day 1 ~ Day 3 共用動態渲染容器) ==================== -->
-    <section id="votingSection" class="bg-white border border-zinc-300 rounded-xl shadow-sm p-4 sm:p-6">
-      
-      <!-- 投票者基本資訊與狀態列 -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-zinc-200">
-        <div>
-          <h2 id="currentCategoryTitle" class="text-lg font-bold text-zinc-900">Day 1：年度角色排名</h2>
-          <p id="currentCategoryDesc" class="text-xs sm:text-sm text-zinc-500 mt-0.5">輸入角色名稱，並從下拉選單搜尋選擇出自哪部作品。按住左側「⋮⋮」可拖曳交換排名（支援 1~10 名與特別獎互換）。</p>
-        </div>
+    <!-- ==================== 投票填寫三欄工作區 ==================== -->
+    <section id="votingWorkspace" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 
-        <div class="flex items-center gap-2">
-          <label for="voterName" class="text-sm font-medium text-zinc-700 whitespace-nowrap">你的暱稱：</label>
-          <input id="voterName" type="text" placeholder="請輸入名字" oninput="handleVoterNameChange(this.value)" class="w-36 sm:w-44 bg-zinc-50 border border-zinc-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:bg-white focus:outline-none focus:border-zinc-600 disabled:bg-zinc-100 disabled:text-zinc-600 disabled:cursor-not-allowed">
-        </div>
-      </div>
-
-      <!-- 鎖定狀態提示橫幅 (全部榜單鎖定時顯示統一整合代碼，下方列表維持唯讀顯示) -->
-      <div id="lockedOverlayBanner" class="hidden bg-zinc-900 text-white rounded-xl p-5 mb-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <!-- 左側獨立區塊：三榜共用草稿清單 -->
+      <aside class="xl:col-span-3 bg-white border border-zinc-300 rounded-xl shadow-sm p-4 xl:sticky xl:top-28 flex flex-col max-h-[calc(100vh-8rem)]">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-zinc-200">
           <div>
-            <div class="flex items-center gap-2 text-amber-400 font-bold text-base">
-              <span>🔒 全部榜單已鎖定為唯讀模式（角色・歌曲・作品已整合）</span>
-            </div>
-            <p class="text-zinc-300 text-xs sm:text-sm mt-1">
-              下方名單已鎖定無法修改，所有已填寫的榜單已壓縮整合成單一短代碼，只需貼這一次到群組即可！
-            </p>
+            <h3 class="text-sm sm:text-base font-bold text-zinc-900 flex items-center gap-1.5">
+              <span>📝 草稿清單（三榜共用）</span>
+              <span id="draftPoolCountBadge" class="text-xs font-medium bg-zinc-100 border border-zinc-300 text-zinc-700 px-2 py-0.5 rounded-full">0 部</span>
+            </h3>
+            <p class="text-xs text-zinc-500 mt-0.5">單季保留季別，同年度多筆自動合併；1~10 名滿後轉特別獎</p>
           </div>
-          <button onclick="unlockAllCategories()" class="bg-zinc-700 hover:bg-zinc-600 text-white text-xs sm:text-sm px-3.5 py-2 rounded-lg border border-zinc-500 whitespace-nowrap transition">
-            🔓 解除鎖定重新編輯
+          <button type="button" onclick="clearDraftPool()" class="text-xs text-red-600 hover:underline shrink-0">
+            清空
           </button>
         </div>
 
-        <!-- 整合短代碼輸出框 -->
-        <div class="mt-4 bg-zinc-950 border border-zinc-700 rounded-lg p-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <span class="text-xs text-zinc-400 font-mono">
-              整合短代碼（<span id="includedCatsSummary" class="text-zinc-200"></span> · <span id="cipherLengthBadge" class="text-emerald-400">0 字元</span>）：
-            </span>
-            <button onclick="copyCipherCode()" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs px-3 py-1 rounded transition">
-              📋 一鍵複製短代碼
+        <!-- 草稿清單列表 -->
+        <div id="draftPoolListContainer" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[160px]">
+          <p class="text-xs text-zinc-400 py-8 text-center">尚無草稿作品，可從右側作品清單點擊「+」加入。</p>
+        </div>
+      </aside>
+
+      <!-- 中央主要排名填寫區 -->
+      <div id="votingSection" class="xl:col-span-6 bg-white border border-zinc-300 rounded-xl shadow-sm p-4 sm:p-6">
+        
+        <!-- 投票者基本資訊與狀態列 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-zinc-200">
+          <div>
+            <h2 id="currentCategoryTitle" class="text-lg font-bold text-zinc-900">Day 1：年度角色排名</h2>
+            <p id="currentCategoryDesc" class="text-xs sm:text-sm text-zinc-500 mt-0.5">輸入角色名稱，並從下拉選單搜尋選擇出自哪部作品。按住左側「⋮⋮」可拖曳交換排名（支援 1~10 名與特別獎互換）。</p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="voterName" class="text-sm font-medium text-zinc-700 whitespace-nowrap">你的暱稱：</label>
+            <input id="voterName" type="text" placeholder="請輸入名字" oninput="handleVoterNameChange(this.value)" class="w-32 sm:w-40 bg-zinc-50 border border-zinc-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:bg-white focus:outline-none focus:border-zinc-600 disabled:bg-zinc-100 disabled:text-zinc-600 disabled:cursor-not-allowed">
+          </div>
+        </div>
+
+        <!-- 鎖定狀態提示橫幅（僅產生算分代碼，不含編輯面板記錄） -->
+        <div id="lockedOverlayBanner" class="hidden bg-zinc-900 text-white rounded-xl p-5 mb-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 text-amber-400 font-bold text-base">
+                <span>🔒 全部榜單已鎖定為唯讀模式（算分代碼）</span>
+              </div>
+              <p class="text-zinc-300 text-xs sm:text-sm mt-1">
+                下方名單已鎖定無法修改，產生的短代碼僅包含算分所需榜單內容（不含草稿與編輯面板記錄），可直接貼到群組開獎。
+              </p>
+            </div>
+            <button onclick="unlockAllCategories()" class="bg-zinc-700 hover:bg-zinc-600 text-white text-xs sm:text-sm px-3.5 py-2 rounded-lg border border-zinc-500 whitespace-nowrap transition">
+              🔓 解除鎖定重新編輯
             </button>
           </div>
-          <textarea id="cipherCodeOutput" readonly="" rows="2" class="w-full bg-transparent text-emerald-400 font-mono text-xs focus:outline-none resize-none select-all break-all"></textarea>
-        </div>
-      </div>
 
-      <!-- 1~10 名列表容器 -->
-      <div id="rankListContainer" class="space-y-3"></div>
-
-      <!-- 10 名外特別獎區塊 -->
-      <div class="mt-7 pt-5 border-t border-zinc-200">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h3 class="text-base font-bold text-zinc-900">✨ 10 名外特別獎（每項一律計 1 分，按住左側「⋮⋮」可拖曳交換）</h3>
-            <p class="text-xs text-zinc-500">顯示格式：<code class="bg-zinc-100 px-1.5 py-0.5 rounded text-zinc-800">獎項名稱: 項目名稱(作品)</code>，所屬作品同樣會獲得 1 分總分加成。</p>
+          <!-- 算分短代碼輸出框 -->
+          <div class="mt-4 bg-zinc-950 border border-zinc-700 rounded-lg p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs text-zinc-400 font-mono">
+                算分短代碼（<span id="includedCatsSummary" class="text-zinc-200"></span> · <span id="cipherLengthBadge" class="text-emerald-400">0 字元</span>）：
+              </span>
+              <button onclick="copyCipherCode()" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs px-3 py-1 rounded transition">
+                📋 一鍵複製算分代碼
+              </button>
+            </div>
+            <textarea id="cipherCodeOutput" readonly rows="2" class="w-full bg-transparent text-emerald-400 font-mono text-xs focus:outline-none resize-none select-all break-all"></textarea>
           </div>
-          <button id="btnAddSpecial" onclick="addSpecialAwardRow()" class="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-300 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg transition">
-            + 新增特別獎
+        </div>
+
+        <!-- 1~10 名列表容器 -->
+        <div id="rankListContainer" class="space-y-3"></div>
+
+        <!-- 10 名外特別獎區塊 -->
+        <div class="mt-7 pt-5 border-t border-zinc-200">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-base font-bold text-zinc-900">✨ 10 名外特別獎（每項一律計 1 分，按住左側「⋮⋮」可拖曳交換）</h3>
+              <p class="text-xs text-zinc-500">顯示格式：<code class="bg-zinc-100 px-1.5 py-0.5 rounded text-zinc-800">獎項名稱: 項目名稱(作品)</code>，所屬作品同樣會獲得 1 分總分加成。</p>
+            </div>
+            <button id="btnAddSpecial" onclick="addSpecialAwardRow()" class="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-300 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg transition shrink-0">
+              + 新增特別獎
+            </button>
+          </div>
+
+          <div id="specialListContainer" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 底部操作按鈕列 -->
+        <div class="mt-7 pt-5 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportNotepadText()" class="bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 px-3.5 py-2 rounded-lg text-sm font-medium transition">
+              📝 預覽 / 複製本頁記事本文字
+            </button>
+            <button id="btnClearCurrent" onclick="confirmClearCurrent()" class="bg-white hover:bg-red-50 text-red-600 border border-zinc-300 px-3.5 py-2 rounded-lg text-sm font-medium transition">
+              清空本頁重填
+            </button>
+          </div>
+
+          <button id="btnLockAndGenerate" onclick="lockAndGenerateAllCode()" class="bg-zinc-900 hover:bg-zinc-800 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+            🔒 鎖定全部榜單並產生算分代碼
           </button>
         </div>
 
-        <div id="specialListContainer" class="space-y-2.5"><p class="text-xs text-zinc-400 py-2">尚未新增特別獎（點擊右上方「+ 新增特別獎」即可新增）。</p></div>
+        <!-- 記事本純文字預覽框 -->
+        <div id="notepadPreviewBox" class="hidden mt-4 bg-zinc-50 border border-zinc-300 rounded-lg p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-zinc-700">📄 記事本純文字格式（已自動複製到剪貼簿）：</span>
+            <button onclick="document.getElementById('notepadPreviewBox').classList.add('hidden')" class="text-xs text-zinc-500 hover:text-zinc-800">關閉 ✕</button>
+          </div>
+          <textarea id="notepadTextArea" readonly rows="10" class="w-full bg-white border border-zinc-300 rounded p-2.5 notepad-font text-xs sm:text-sm text-zinc-800 focus:outline-none"></textarea>
+        </div>
       </div>
 
-      <!-- 底部操作按鈕列 -->
-      <div class="mt-7 pt-5 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnRestoreCode" onclick="openRestoreCodeModal()" class="bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 px-3.5 py-2 rounded-lg text-sm font-medium transition">
-            📥 匯入代碼還原排名
-          </button>
-          <button onclick="exportNotepadText()" class="bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 px-3.5 py-2 rounded-lg text-sm font-medium transition">
-            📝 預覽 / 複製本頁記事本文字
-          </button>
-          <button id="btnClearCurrent" onclick="confirmClearCurrent()" class="bg-white hover:bg-red-50 text-red-600 border border-zinc-300 px-3 py-2 rounded-lg text-sm font-medium transition">
-            清空本頁重填
-          </button>
+      <!-- 右側獨立區塊：該年度作品列表（保留維基原始條目名稱） -->
+      <aside class="xl:col-span-3 bg-white border border-zinc-300 rounded-xl shadow-sm p-4 xl:sticky xl:top-28 flex flex-col max-h-[calc(100vh-8rem)]">
+        <div class="pb-3 mb-3 border-b border-zinc-200">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="rightPanelYearTitle" class="text-sm sm:text-base font-bold text-zinc-900">📚 2026年 作品一覽</h3>
+            <a id="wikiYearPageLink" href="https://zh.wikipedia.org/zh-tw/2026%E5%B9%B4%E6%97%A5%E6%9C%AC%E5%8B%95%E7%95%AB%E5%88%97%E8%A1%A8" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 hover:underline shrink-0">
+              維基總表 ↗
+            </a>
+          </div>
+          <p class="text-xs text-zinc-500 mt-0.5">保留維基原始條目；點擊另開維基，按「+」加入草稿</p>
+
+          <!-- 快速搜尋過濾框 -->
+          <div class="mt-2.5 relative">
+            <input
+              id="rightPanelSearchInput"
+              type="text"
+              placeholder="篩選本年度作品名稱..."
+              oninput="renderRightSeasonalPanel()"
+              class="w-full bg-zinc-50 border border-zinc-300 rounded-lg px-2.5 py-1.5 pr-7 text-xs focus:bg-white focus:outline-none focus:border-zinc-600"
+            />
+            <button
+              type="button"
+              onclick="document.getElementById('rightPanelSearchInput').value=''; renderRightSeasonalPanel();"
+              title="清除搜尋"
+              class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 text-xs"
+            >✕</button>
+          </div>
         </div>
 
-        <button id="btnLockAndGenerate" onclick="lockAndGenerateAllCode()" class="bg-zinc-900 hover:bg-zinc-800 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm transition flex items-center gap-1.5">
-          🔒 鎖定全部榜單並產生整合短代碼
-        </button>
-      </div>
-
-      <!-- 記事本純文字預覽框 (預設隱藏，點擊按鈕展開) -->
-      <div id="notepadPreviewBox" class="hidden mt-4 bg-zinc-50 border border-zinc-300 rounded-lg p-3.5">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold text-zinc-700">📄 記事本純文字格式（已自動複製到剪貼簿）：</span>
-          <button onclick="document.getElementById('notepadPreviewBox').classList.add('hidden')" class="text-xs text-zinc-500 hover:text-zinc-800">關閉 ✕</button>
+        <!-- 按季分隔的作品滾動容器 -->
+        <div id="seasonalAnimeListContainer" class="flex-1 overflow-y-auto space-y-4 pr-1 min-h-[260px]">
+          <p class="text-xs text-zinc-400 py-6 text-center">載入中...</p>
         </div>
-        <textarea id="notepadTextArea" readonly="" rows="10" class="w-full bg-white border border-zinc-300 rounded p-2.5 notepad-font text-xs sm:text-sm text-zinc-800 focus:outline-none"></textarea>
-      </div>
+      </aside>
+
     </section>
 
     <!-- ==================== 第四頁籤：開獎與綜合總分統計 ==================== -->
-    <section id="revealSection" class="hidden space-y-5">
+    <section id="revealSection" class="hidden max-w-5xl mx-auto space-y-5">
       
       <!-- 1. 開獎時間控制與代碼匯入區 -->
       <div class="bg-white border border-zinc-300 rounded-xl shadow-sm p-4 sm:p-6">
         <h2 class="text-lg font-bold text-zinc-900 mb-1">🎉 群組開獎與自動算分台</h2>
         <p class="text-xs sm:text-sm text-zinc-500 mb-4">
-          把群組裡大家貼的加密代碼（<code class="bg-zinc-100 px-1 rounded">ANIMERANK::...</code>）全部貼進下方，系統會一次解開該玩家的角色、歌曲與作品榜並完成加總。
+          把群組裡大家貼的算分代碼（<code class="bg-zinc-100 px-1 rounded">ANIMERANK::...</code>）全部貼進下方，系統會一次解開該玩家的角色、歌曲與作品榜並完成加總。
         </p>
 
         <!-- 公開時間設定列 -->
@@ -247,8 +297,8 @@
 
         <!-- 批次貼上代碼輸入區 -->
         <div class="space-y-2">
-          <label for="batchCodeInput" class="block text-sm font-bold text-zinc-800">貼入大家的加密代碼（支援一次貼入多人的代碼）：</label>
-          <textarea id="batchCodeInput" rows="4" placeholder="請將群組裡大家複製的 ANIMERANK:: 開頭代碼貼在這裡..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-3 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
+          <label for="batchCodeInput" class="block text-sm font-bold text-zinc-800">貼入大家的算分代碼（支援一次貼入多人的代碼）：</label>
+          <textarea id="batchCodeInput" rows="4" placeholder="請將群組裡大家複製的 ANIMERANK:: 開頭算分代碼貼在這裡..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-3 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="importBatchCodes()" class="bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold px-4 py-2 rounded-lg transition">
@@ -287,16 +337,16 @@
         </button>
       </div>
 
-      <!-- 3. 開獎統計結果面板 (時間到或立即公開時顯示) -->
+      <!-- 3. 開獎統計結果面板 -->
       <div id="resultsDashboard" class="space-y-5">
 
-        <!-- 🔗 開獎後人工核對：同作名稱歸類與合併功能 -->
+        <!-- 開獎後人工核對：同作名稱歸類與合併功能 -->
         <div class="bg-white border border-zinc-300 rounded-xl shadow-sm p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-zinc-900">🔗 作品名稱歸類合併（開獎後人工修正）</h3>
+              <h3 class="text-base font-bold text-zinc-900">🔗 作品名稱歸類合併（開獎後人工修正與跨季合併）</h3>
               <p class="text-xs text-zinc-500 mt-0.5">
-                看到結果後若發現同一部作品被寫成不同名字（例如 <code class="bg-zinc-100 px-1 rounded">點兔</code>、<code class="bg-zinc-100 px-1 rounded">請問您今天要來點兔子嗎?</code>、<code class="bg-zinc-100 px-1 rounded">請問您今天要來點兔子嗎？</code>），輸入「歸類後名稱」與「要合併進來的其他名稱」，系統會立刻重新加總分數。
+                若選票中同時存在同一部作品的不同季度／上下半（例如「第2期上半」與「第2期下半」）會自動合併；若某部作品只有單一季則保留原季別。遇到簡稱或暱稱（如 <code class="bg-zinc-100 px-1 rounded">點兔</code> → <code class="bg-zinc-100 px-1 rounded">請問您今天要來點兔子嗎？</code>）可在此建立歸類規則。
               </p>
             </div>
             <button onclick="clearAllMergeRules()" class="text-xs text-red-600 hover:underline whitespace-nowrap">
@@ -304,7 +354,6 @@
             </button>
           </div>
 
-          <!-- 輸入歸類表單 -->
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-zinc-50 border border-zinc-200 rounded-lg p-3">
             <div class="sm:col-span-4">
               <label for="mergeTargetInput" class="block text-xs font-bold text-zinc-700 mb-1">歸類後的標準作品名稱</label>
@@ -321,7 +370,6 @@
             </div>
           </div>
 
-          <!-- 已建立的歸類規則列表 -->
           <div>
             <div class="text-xs font-bold text-zinc-700 mb-1.5">已套用的歸類規則（<span id="mergeRuleCount">0</span> 組）：</div>
             <div id="mergeRulesList" class="space-y-1.5">
@@ -341,7 +389,7 @@
           </button>
         </div>
         
-        <!-- 🏆 核心榜單：年度作品綜合總分榜 -->
+        <!-- 核心榜單：年度作品綜合總分榜 -->
         <div class="bg-white border-2 border-zinc-900 rounded-xl shadow-sm overflow-hidden">
           <div class="bg-zinc-900 text-white px-4 py-3 flex items-center justify-between">
             <h3 class="font-bold text-base sm:text-lg">🏆 年度作品綜合總分榜（作品 ＋ 角色 ＋ 歌曲 加總）</h3>
@@ -352,9 +400,8 @@
           </div>
         </div>
 
-        <!-- 三大單項排行榜 (並排或分欄) -->
+        <!-- 三大單項排行榜 -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <!-- Day 1 角色榜統計 -->
           <div class="bg-white border border-zinc-300 rounded-xl shadow-sm overflow-hidden flex flex-col">
             <div class="bg-zinc-100 border-b border-zinc-300 px-4 py-2.5 font-bold text-zinc-900 text-sm">
               👤 Day 1：角色總排行
@@ -364,7 +411,6 @@
             </div>
           </div>
 
-          <!-- Day 2 歌曲榜統計 -->
           <div class="bg-white border border-zinc-300 rounded-xl shadow-sm overflow-hidden flex flex-col">
             <div class="bg-zinc-100 border-b border-zinc-300 px-4 py-2.5 font-bold text-zinc-900 text-sm">
               🎵 Day 2：歌曲總排行
@@ -374,7 +420,6 @@
             </div>
           </div>
 
-          <!-- Day 3 作品榜統計 -->
           <div class="bg-white border border-zinc-300 rounded-xl shadow-sm overflow-hidden flex flex-col">
             <div class="bg-zinc-100 border-b border-zinc-300 px-4 py-2.5 font-bold text-zinc-900 text-sm">
               🎬 Day 3：作品單項總排行
@@ -391,7 +436,7 @@
             <span class="text-xs font-bold text-zinc-700">📄 完整開獎戰報（已複製到剪貼簿，可直接貼到群組或記事本）：</span>
             <button onclick="document.getElementById('allResultsExportBox').classList.add('hidden')" class="text-xs text-zinc-500 hover:text-zinc-800">關閉 ✕</button>
           </div>
-          <textarea id="allResultsTextArea" readonly="" rows="14" class="w-full bg-zinc-50 border border-zinc-300 rounded p-3 notepad-font text-xs text-zinc-800 focus:outline-none"></textarea>
+          <textarea id="allResultsTextArea" readonly rows="14" class="w-full bg-zinc-50 border border-zinc-300 rounded p-3 notepad-font text-xs text-zinc-800 focus:outline-none"></textarea>
         </div>
 
       </div>
@@ -399,25 +444,42 @@
 
   </main>
 
-  <!-- 匯入代碼還原排名彈窗 -->
-  <div id="restoreCodeModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white border border-zinc-300 rounded-xl max-w-lg w-full p-5 shadow-xl space-y-4">
+  <!-- 面板編輯記錄代碼 匯出/還原 彈窗 -->
+  <div id="workspaceBackupModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white border border-zinc-300 rounded-xl max-w-xl w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-zinc-900">📥 匯入代碼還原排名記錄</h3>
-        <button onclick="closeRestoreCodeModal()" class="text-zinc-400 hover:text-zinc-700 text-sm">✕</button>
+        <h3 class="text-base font-bold text-zinc-900">💾 整個面板編輯記錄代碼（備份與還原）</h3>
+        <button onclick="closeWorkspaceBackupModal()" class="text-zinc-400 hover:text-zinc-700 text-sm">✕</button>
       </div>
       <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-        貼上之前鎖定產生的加密代碼（<code class="bg-zinc-100 px-1 rounded">ANIMERANK::...</code>），系統會自動還原暱稱與該代碼內包含的榜單內容（還原後會自動解除鎖定以便繼續編輯）。
+        此代碼專門用來備份或還原<strong>整個編輯面板</strong>（包含草稿清單、選擇年份、本年手動新增作品、三榜填寫內容與鎖定狀態），與群組開獎用的「算分代碼」分開。
       </p>
-      <textarea id="restoreCodeInput" rows="4" placeholder="請貼入 ANIMERANK:: 開頭的加密代碼..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-3 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
+
+      <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-zinc-700">1. 目前面板記錄代碼：</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="refreshAndCopyWorkspaceCode()" class="text-xs bg-zinc-900 hover:bg-zinc-800 text-white font-bold px-2.5 py-1 rounded transition">
+              📋 產生並複製記錄代碼
+            </button>
+          </div>
+        </div>
+        <textarea id="workspaceBackupExportArea" readonly rows="3" class="w-full bg-white border border-zinc-300 rounded p-2 font-mono text-xs text-zinc-700 focus:outline-none break-all"></textarea>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="workspaceBackupImportInput" class="block text-xs font-bold text-zinc-700">2. 貼上先前儲存的面板記錄代碼以還原：</label>
+        <textarea id="workspaceBackupImportInput" rows="3" placeholder="請貼入 ANIMERANK_SAVE:: 開頭的面板記錄代碼..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-2.5 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
+      </div>
+
       <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeRestoreCodeModal()" class="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-sm px-3.5 py-1.5 rounded-lg">取消</button>
-        <button onclick="applyRestoreCode()" class="bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold px-4 py-1.5 rounded-lg">確認還原</button>
+        <button onclick="closeWorkspaceBackupModal()" class="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-sm px-3.5 py-1.5 rounded-lg">關閉</button>
+        <button onclick="applyWorkspaceBackupCode()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-1.5 rounded-lg">還原整個面板</button>
       </div>
     </div>
   </div>
 
-  <!-- 自訂確認對話框 (取代瀏覽器原生 confirm) -->
+  <!-- 自訂確認對話框 -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white border border-zinc-300 rounded-xl max-w-sm w-full p-5 shadow-xl space-y-4">
       <h3 id="confirmTitle" class="text-base font-bold text-zinc-900">確認操作</h3>
@@ -432,42 +494,59 @@
   <script>
     /**
      * ============================================================================
-     * 1. 核心常數與預設資料定義
+     * 1. 核心常數與動態年份定義
      * ============================================================================
      */
-    const RANK_POINTS = [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]; // 第1名~第10名配分
-    const SPECIAL_POINT = 1; // 10名外特別獎一律 1 分
-    const AVAILABLE_YEARS = ['2026', '2025', '2024', '2023'];
+    const RANK_POINTS = [11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+    const SPECIAL_POINT = 1;
+    const START_YEAR = 2023;
+    const CURRENT_SYSTEM_YEAR = new Date().getFullYear();
+
+    function getAvailableYears() {
+      const maxYear = Math.max(CURRENT_SYSTEM_YEAR, START_YEAR);
+      const years = [];
+      for (let y = maxYear; y >= START_YEAR; y--) {
+        years.push(String(y));
+      }
+      return years;
+    }
+
+    const AVAILABLE_YEARS = getAvailableYears();
+    const DEFAULT_YEAR = AVAILABLE_YEARS[0];
     const ALL_CATEGORIES = ['char', 'song', 'anime'];
 
     const CATEGORY_META = {
       char: {
         title: 'Day 1：年度角色排名',
         shortName: '角色榜',
+        tinyName: '角色',
         desc: '輸入角色名稱，並從下拉選單搜尋選擇出自哪部作品。按住左側「⋮⋮」可拖曳交換排名（支援 1~10 名與特別獎互換）。'
       },
       song: {
         title: 'Day 2：年度歌曲排名',
         shortName: '歌曲榜',
+        tinyName: '歌曲',
         desc: '輸入歌曲名稱，並從下拉選單搜尋選擇出自哪部作品。按住左側「⋮⋮」可拖曳交換排名（支援 1~10 名與特別獎互換）。'
       },
       anime: {
         title: 'Day 3：年度作品排名',
         shortName: '作品榜',
+        tinyName: '作品',
         desc: '直接從可搜尋選單挑選你心目中的年度前 10 名動畫作品。按住左側「⋮⋮」可拖曳交換排名（支援 1~10 名與特別獎互換）。'
       }
     };
 
-    const FALLBACK_ANIME_LIST = [];
-    const STORAGE_KEY = 'anime_rank_tool_v1';
+    const STORAGE_KEY = 'anime_rank_tool_v6';
 
     let appState = {
       currentTab: 'char',
       voterName: '',
-      selectedYears: ['2026'],
+      selectedYear: DEFAULT_YEAR,
       animeByYear: {},
-      customAnime: [],
-      animeList: [...FALLBACK_ANIME_LIST],
+      animeSeasonsByYear: {},
+      customAnimeByYear: {},
+      animeList: [],
+      draftPool: [],
       drafts: {
         char: createEmptyDraft(),
         song: createEmptyDraft(),
@@ -488,49 +567,87 @@
       };
     }
 
+    function getCustomAnimeForYear(year) {
+      const y = String(year || appState.selectedYear || DEFAULT_YEAR);
+      const list = appState.customAnimeByYear?.[y];
+      return Array.isArray(list) ? list : [];
+    }
+
     function rebuildActiveAnimeList() {
+      const year = appState.selectedYear || DEFAULT_YEAR;
       const merged = new Set();
-      (appState.customAnime || []).forEach(title => {
+
+      getCustomAnimeForYear(year).forEach(title => {
         if (title) merged.add(title);
       });
-      (appState.selectedYears || []).forEach(year => {
-        const list = appState.animeByYear?.[year];
-        if (Array.isArray(list)) {
-          list.forEach(title => {
-            if (title) merged.add(title);
-          });
-        }
-      });
+
+      const wikiList = appState.animeByYear?.[year];
+      if (Array.isArray(wikiList)) {
+        wikiList.forEach(title => {
+          if (title) merged.add(title);
+        });
+      }
+
       appState.animeList = Array.from(merged);
     }
 
-    function syncYearCheckboxesUI() {
-      const container = document.getElementById('wikiYearCheckboxes');
-      if (!container) return;
-      const selectedSet = new Set(appState.selectedYears || []);
-      container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-        cb.checked = selectedSet.has(cb.value);
-      });
+    function populateYearSelectUI() {
+      const selectEl = document.getElementById('wikiYearSelect');
+      if (!selectEl) return;
+
+      const optionsHTML = AVAILABLE_YEARS.map(y => {
+        const isCurrent = y === String(CURRENT_SYSTEM_YEAR);
+        return `<option value="${y}">${y}年日本動畫${isCurrent ? '（今年）' : ''}</option>`;
+      }).join('');
+
+      selectEl.innerHTML = optionsHTML;
+      if (!AVAILABLE_YEARS.includes(String(appState.selectedYear))) {
+        appState.selectedYear = DEFAULT_YEAR;
+      }
+      selectEl.value = appState.selectedYear;
     }
 
     function loadStateFromStorage() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw =
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('anime_rank_tool_v5') ||
+          localStorage.getItem('anime_rank_tool_v4') ||
+          localStorage.getItem('anime_rank_tool_v3') ||
+          localStorage.getItem('anime_rank_tool_v2') ||
+          localStorage.getItem('anime_rank_tool_v1');
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          const parsedSelectedYears = Array.isArray(parsed.selectedYears)
-            ? parsed.selectedYears.filter(y => AVAILABLE_YEARS.includes(String(y)))
-            : ['2026'];
+          let restoredYear = parsed.selectedYear;
+          if (!restoredYear && Array.isArray(parsed.selectedYears) && parsed.selectedYears.length > 0) {
+            restoredYear = parsed.selectedYears[0];
+          }
+          if (!AVAILABLE_YEARS.includes(String(restoredYear))) {
+            restoredYear = DEFAULT_YEAR;
+          }
+          restoredYear = String(restoredYear);
 
-          const parsedAnimeByYear =
-            parsed.animeByYear && typeof parsed.animeByYear === 'object'
-              ? parsed.animeByYear
+          const restoredCustomByYear =
+            parsed.customAnimeByYear && typeof parsed.customAnimeByYear === 'object'
+              ? { ...parsed.customAnimeByYear }
               : {};
+          if (Array.isArray(parsed.customAnime) && parsed.customAnime.length > 0) {
+            const existing = Array.isArray(restoredCustomByYear[restoredYear]) ? restoredCustomByYear[restoredYear] : [];
+            restoredCustomByYear[restoredYear] = Array.from(new Set([...parsed.customAnime, ...existing]));
+          }
 
-          const parsedCustomAnime = Array.isArray(parsed.customAnime)
-            ? parsed.customAnime
-            : [];
+          let restoredDraftPool = [];
+          if (Array.isArray(parsed.draftPool)) {
+            restoredDraftPool = Array.from(new Set(parsed.draftPool.map(s => String(s || '').trim()).filter(Boolean)));
+          } else if (parsed.draftPool && typeof parsed.draftPool === 'object') {
+            const mergedPool = new Set([
+              ...(Array.isArray(parsed.draftPool.char) ? parsed.draftPool.char : []),
+              ...(Array.isArray(parsed.draftPool.song) ? parsed.draftPool.song : []),
+              ...(Array.isArray(parsed.draftPool.anime) ? parsed.draftPool.anime : [])
+            ]);
+            restoredDraftPool = Array.from(mergedPool).map(s => String(s || '').trim()).filter(Boolean);
+          }
 
           const legacyLocked = Boolean(
             parsed.isAllLocked ||
@@ -542,9 +659,11 @@
           appState = {
             ...appState,
             ...parsed,
-            selectedYears: parsedSelectedYears,
-            animeByYear: parsedAnimeByYear,
-            customAnime: parsedCustomAnime,
+            selectedYear: restoredYear,
+            animeByYear: parsed.animeByYear && typeof parsed.animeByYear === 'object' ? parsed.animeByYear : {},
+            animeSeasonsByYear: parsed.animeSeasonsByYear && typeof parsed.animeSeasonsByYear === 'object' ? parsed.animeSeasonsByYear : {},
+            customAnimeByYear: restoredCustomByYear,
+            draftPool: restoredDraftPool,
             drafts: {
               char: parsed.drafts?.char || createEmptyDraft(),
               song: parsed.drafts?.song || createEmptyDraft(),
@@ -571,7 +690,178 @@
 
     /**
      * ============================================================================
-     * 2. 維基百科年度日本動畫列表抓取與多選年份管理
+     * 2. 單季保留／同年度多筆自動合併、草稿並列排序與榜單邏輯
+     * ============================================================================
+     */
+    function normalizeText(str) {
+      return (str || '').trim().replace(/\s+/g, ' ');
+    }
+
+    /**
+     * 剝除尾端期數標記（如第2期、第二期、第2季）與分割後綴（如上／下半、前／後篇、第X部分），取得基底作品名
+     */
+    function stripSplitSeasonSuffix(rawTitle) {
+      let s = normalizeText(rawTitle);
+      if (!s) return '';
+
+      const cnNum = '[一二三四五六七八九十百0-9]+';
+      const seasonOnly = `(?:第${cnNum}\\s*[期季]|${cnNum}\\s*[期季])`;
+      const splitParts = `(?:上(?:半)?|下(?:半)?|前(?:半|篇)?|後(?:半|篇)?|第${cnNum}部分|第${cnNum}クール|パート${cnNum}|Part\\s*${cnNum})`;
+
+      s = s.replace(new RegExp(`[（(]\\s*(?:${seasonOnly}\\s*)?(?:${splitParts})?\\s*[）)]\\s*$`, 'gi'), '');
+      s = s.replace(new RegExp(`[\\s\\-_—–:：/／]+(?:${seasonOnly}\\s*)?(?:${splitParts})?\\s*$`, 'gi'), '');
+
+      return normalizeText(s);
+    }
+
+    function buildAliasLookup() {
+      const lookup = new Map();
+      (appState.mergeRules || []).forEach(rule => {
+        const canonical = normalizeText(rule.canonical);
+        if (!canonical) return;
+        lookup.set(canonical.toLowerCase(), canonical);
+        (rule.aliases || []).forEach(alias => {
+          const a = normalizeText(alias);
+          if (a) {
+            lookup.set(a.toLowerCase(), canonical);
+          }
+        });
+      });
+      return lookup;
+    }
+
+    /**
+     * 取得作品的基底歸類鍵值（用於草稿並列排序、同年度筆數統計與防重複檢查）
+     */
+    function getBaseAnimeCanonical(rawTitle, aliasLookup = null) {
+      const cleaned = normalizeText(rawTitle);
+      if (!cleaned) return '';
+      const lookup = aliasLookup || buildAliasLookup();
+
+      if (lookup.has(cleaned.toLowerCase())) {
+        return lookup.get(cleaned.toLowerCase());
+      }
+
+      const stripped = stripSplitSeasonSuffix(cleaned);
+      if (stripped && lookup.has(stripped.toLowerCase())) {
+        return lookup.get(stripped.toLowerCase());
+      }
+
+      return stripped || cleaned;
+    }
+
+    function getAnimeGroupKey(rawTitle) {
+      const base = getBaseAnimeCanonical(rawTitle);
+      return (base || normalizeText(rawTitle)).toLowerCase();
+    }
+
+    /**
+     * 統計在目前選擇年度作品庫與草稿清單中，同一部作品基底共出現了幾筆不同條目
+     * （例如 2026 年只有「地獄樂（第2期）」一筆時回傳 1；若有「第2期上半」與「第2期下半」兩筆時回傳 2）
+     */
+    function countDistinctTitlesInActiveYearForBase(rawTitle) {
+      const targetKey = getAnimeGroupKey(rawTitle);
+      if (!targetKey) return 0;
+
+      const distinctRaw = new Set();
+      (appState.animeList || []).forEach(t => {
+        const norm = normalizeText(t);
+        if (norm && getAnimeGroupKey(norm) === targetKey) {
+          distinctRaw.add(norm);
+        }
+      });
+      (appState.draftPool || []).forEach(t => {
+        const norm = normalizeText(t);
+        if (norm && getAnimeGroupKey(norm) === targetKey) {
+          distinctRaw.add(norm);
+        }
+      });
+
+      return distinctRaw.size;
+    }
+
+    /**
+     * 進入榜單時使用的作品名稱：
+     * 1. 若命中手動歸類規則，轉為標準名稱
+     * 2. 若該年度作品庫中該作只有那一季（計數 <= 1），保留原始季別（例如「地獄樂（第2期）」）
+     * 3. 若該年度同時存在多筆（例如「第2期上半」與「第2期下半」），則自動合併為基底名稱
+     */
+    function getMergedAnimeNameForBallot(rawTitle) {
+      const cleaned = normalizeText(rawTitle);
+      if (!cleaned) return '';
+
+      const lookup = buildAliasLookup();
+      if (lookup.has(cleaned.toLowerCase())) {
+        return lookup.get(cleaned.toLowerCase());
+      }
+      const stripped = stripSplitSeasonSuffix(cleaned);
+      if (stripped && lookup.has(stripped.toLowerCase())) {
+        return lookup.get(stripped.toLowerCase());
+      }
+
+      const distinctCount = countDistinctTitlesInActiveYearForBase(cleaned);
+      if (distinctCount > 1) {
+        return stripped || cleaned;
+      }
+
+      return cleaned;
+    }
+
+    /**
+     * 開獎算分時解析作品名稱：
+     * - 優先套用自訂歸類規則
+     * - 若所有選票（與目前作品庫）中該作只有單一季別（如全員都寫「地獄樂（第2期）」），保留該季別不刪掉
+     * - 若選票中出現多個不同季度／上下半寫法（如有人填「第2期上半」、有人填「第2期下半」），則自動合併
+     */
+    function resolveCanonicalAnime(rawTitle, aliasLookup = null, multiVariantBaseKeys = null) {
+      const cleaned = normalizeText(rawTitle);
+      if (!cleaned) return '';
+      const lookup = aliasLookup || buildAliasLookup();
+
+      if (lookup.has(cleaned.toLowerCase())) {
+        return lookup.get(cleaned.toLowerCase());
+      }
+
+      const stripped = stripSplitSeasonSuffix(cleaned);
+      if (stripped && lookup.has(stripped.toLowerCase())) {
+        return lookup.get(stripped.toLowerCase());
+      }
+
+      const baseKey = (stripped || cleaned).toLowerCase();
+      if (multiVariantBaseKeys && multiVariantBaseKeys.has(baseKey)) {
+        return stripped || cleaned;
+      }
+
+      return cleaned;
+    }
+
+    function sortDraftPoolGrouped(pool) {
+      const arr = Array.isArray(pool) ? [...pool] : [];
+      const firstIndexByGroup = new Map();
+      arr.forEach((title, idx) => {
+        const gk = getAnimeGroupKey(title);
+        if (!firstIndexByGroup.has(gk)) {
+          firstIndexByGroup.set(gk, idx);
+        }
+      });
+
+      return arr
+        .map((title, origIdx) => ({
+          title,
+          origIdx,
+          groupKey: getAnimeGroupKey(title),
+          groupOrder: firstIndexByGroup.get(getAnimeGroupKey(title))
+        }))
+        .sort((a, b) => {
+          if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder;
+          return a.origIdx - b.origIdx;
+        })
+        .map(x => x.title);
+    }
+
+    /**
+     * ============================================================================
+     * 3. 維基百科年度日本動畫列表抓取（保留維基原始條目名稱）
      * ============================================================================
      */
     function updateAnimeCountBadge() {
@@ -591,8 +881,28 @@
       }
     }
 
+    function normalizeSeasonHeading(rawHeading) {
+      const cleaned = (rawHeading || '')
+        .replace(/\[編輯\]/g, '')
+        .replace(/\[[^\]]*\]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!cleaned) return '其他作品';
+      if (/1月|冬季|冬番/.test(cleaned)) return '❄️ 1月－3月（冬番）';
+      if (/4月|春季|春番/.test(cleaned)) return '🌸 4月－6月（春番）';
+      if (/7月|夏季|夏番/.test(cleaned)) return '☀️ 7月－9月（夏番）';
+      if (/10月|秋季|秋番/.test(cleaned)) return '🍁 10月－12月（秋番）';
+      return cleaned;
+    }
+
+    function isExcludedWikiSection(headingText) {
+      return /(註釋|參考|外部連結|參見|相關條目|目錄|導覽|備註)/.test(headingText);
+    }
+
     async function fetchWikiYear(year, silent = false) {
       const targetYear = String(year);
+      if (!targetYear) return;
+
       activeFetchCount++;
       setWikiLoading(true);
 
@@ -609,48 +919,101 @@
 
         const parser = new DOMParser();
         const doc = parser.parseFromString(data.parse.text['*'], 'text/html');
-        const extracted = new Set();
+        const extractedSet = new Set();
+        const seasonMap = new Map();
 
-        doc.querySelectorAll('table.wikitable tr').forEach(tr => {
-          const cells = tr.querySelectorAll('td');
-          if (cells.length >= 2) {
-            const candidateCells = [cells[1], cells[0]];
-            for (const cell of candidateCells) {
-              if (!cell) continue;
-              // 保留儲存格內完整文字（包含 <a> 外的「第2期」「第2季」等補充標註），僅移除註腳 [1] 與多餘空白
-              let title = (cell.textContent || '').replace(/\s+/g, ' ').trim();
-              title = title.replace(/\[[^\]]*\]/g, '').trim();
-              if (
-                title.length >= 2 &&
-                !/^\d+月\d+日/.test(title) &&
-                !/^\d{4}年/.test(title) &&
-                !/^第?\d+話/.test(title) &&
-                !/^全\d+話/.test(title) &&
-                !/^(週|星期)[一二三四五六日天]/.test(title)
-              ) {
-                extracted.add(title);
-                break;
+        let currentSeason = '年度作品列表';
+        const elements = doc.querySelectorAll('h2, h3, table.wikitable');
+
+        elements.forEach(el => {
+          const tag = el.tagName.toUpperCase();
+          if (tag === 'H2' || tag === 'H3') {
+            const headline = el.querySelector('.mw-headline') || el;
+            const text = (headline.textContent || '').replace(/\[編輯\]/g, '').trim();
+            if (text && !isExcludedWikiSection(text)) {
+              currentSeason = normalizeSeasonHeading(text);
+            }
+            return;
+          }
+
+          if (tag === 'TABLE') {
+            const seasonItems = seasonMap.get(currentSeason) || [];
+            const seenInSeason = new Set(seasonItems.map(i => i.title));
+
+            el.querySelectorAll('tr').forEach(tr => {
+              const cells = tr.querySelectorAll('td');
+              if (cells.length >= 2) {
+                const candidateCells = [cells[1], cells[0]];
+                for (const cell of candidateCells) {
+                  if (!cell) continue;
+                  let title = (cell.textContent || '').replace(/\s+/g, ' ').trim();
+                  title = title.replace(/\[[^\]]*\]/g, '').trim();
+
+                  if (
+                    title.length >= 2 &&
+                    !/^\d+月\d+日/.test(title) &&
+                    !/^\d{4}年/.test(title) &&
+                    !/^第?\d+話/.test(title) &&
+                    !/^全\d+話/.test(title) &&
+                    !/^(週|星期)[一二三四五六日天]/.test(title)
+                  ) {
+                    let wikiTitle = title;
+                    const anchor = cell.querySelector('a[href]');
+                    if (anchor) {
+                      const href = anchor.getAttribute('href') || '';
+                      if (href.startsWith('/wiki/') && !href.includes('redlink=1')) {
+                        try {
+                          wikiTitle = decodeURIComponent(href.replace('/wiki/', '').split('#')[0]).replace(/_/g, ' ');
+                        } catch (_) {
+                          wikiTitle = title;
+                        }
+                      } else if (anchor.getAttribute('title')) {
+                        wikiTitle = anchor.getAttribute('title').replace(/（頁面不存在）$/, '').trim() || title;
+                      }
+                    }
+
+                    extractedSet.add(title);
+                    if (!seenInSeason.has(title)) {
+                      seenInSeason.add(title);
+                      seasonItems.push({ title, wikiTitle });
+                    }
+                    break;
+                  }
+                }
               }
+            });
+
+            if (seasonItems.length > 0) {
+              seasonMap.set(currentSeason, seasonItems);
             }
           }
         });
 
-        if (extracted.size > 0) {
-          appState.animeByYear[targetYear] = Array.from(extracted);
+        const seasonsArray = Array.from(seasonMap.entries()).map(([season, items]) => ({
+          season,
+          items
+        }));
+
+        if (extractedSet.size > 0) {
+          appState.animeByYear[targetYear] = Array.from(extractedSet);
+          appState.animeSeasonsByYear[targetYear] = seasonsArray;
           rebuildActiveAnimeList();
           saveStateToStorage();
           updateAnimeCountBadge();
+          renderDraftPoolPanel();
+          renderRightSeasonalPanel();
           if (appState.currentTab !== 'reveal') {
             renderVotingForm(appState.currentTab);
           }
           if (!silent) {
-            showToast(`✅ 已載入 ${targetYear} 年 ${extracted.size} 部作品！`);
+            showToast(`✅ 已載入 ${targetYear} 年 ${extractedSet.size} 部作品！`);
           }
         } else {
           throw new Error('未解析出有效作品名稱');
         }
       } catch (err) {
         console.warn('維基百科載入提示:', err);
+        renderRightSeasonalPanel();
         if (!silent) {
           showToast(`⚠️ ${targetYear} 年維基百科清單暫時無法取得（${err.message}）`);
         }
@@ -662,73 +1025,396 @@
       }
     }
 
-    async function refreshSelectedYears() {
-      const years = appState.selectedYears || [];
-      if (years.length === 0) {
-        showToast('⚠️ 請先勾選至少一個年份');
-        return;
-      }
-      for (const y of years) {
-        await fetchWikiYear(y, false);
-      }
+    async function refreshCurrentYear() {
+      const y = appState.selectedYear;
+      if (!y) return;
+      await fetchWikiYear(y, false);
     }
 
-    async function handleYearCheckboxChange(checkbox) {
-      const year = checkbox.value;
-      const checked = checkbox.checked;
-      const currentSet = new Set(appState.selectedYears || []);
-
-      if (checked) {
-        currentSet.add(year);
-      } else {
-        currentSet.delete(year);
-      }
-
-      appState.selectedYears = AVAILABLE_YEARS.filter(y => currentSet.has(y));
+    async function handleYearSelectChange(yearVal) {
+      appState.selectedYear = yearVal;
       rebuildActiveAnimeList();
       saveStateToStorage();
       updateAnimeCountBadge();
+      renderDraftPoolPanel();
+      renderRightSeasonalPanel();
+
       if (appState.currentTab !== 'reveal') {
         renderVotingForm(appState.currentTab);
       }
 
-      if (checked) {
-        const cached = appState.animeByYear?.[year];
-        if (Array.isArray(cached) && cached.length > 0) {
-          showToast(`✅ 已載入 ${year} 年 ${cached.length} 部作品`);
-        } else {
-          await fetchWikiYear(year, false);
-        }
+      const cached = appState.animeByYear?.[yearVal];
+      const cachedSeasons = appState.animeSeasonsByYear?.[yearVal];
+      if (Array.isArray(cached) && cached.length > 0 && Array.isArray(cachedSeasons) && cachedSeasons.length > 0) {
+        showToast(`✅ 已切換至 ${yearVal} 年（共 ${appState.animeList.length} 部作品）`);
       } else {
-        showToast(`已取消載入 ${year} 年作品`);
+        await fetchWikiYear(yearVal, false);
       }
     }
 
     function addCustomAnime() {
       const input = document.getElementById('customAnimeInput');
-      const val = (input.value || '').trim();
+      const val = normalizeText(input.value);
       if (!val) {
         showToast('⚠️ 請輸入作品名稱');
         return;
       }
-      if (!appState.customAnime.includes(val)) {
-        appState.customAnime.unshift(val);
+
+      const year = appState.selectedYear || DEFAULT_YEAR;
+      if (!Array.isArray(appState.customAnimeByYear[year])) {
+        appState.customAnimeByYear[year] = [];
+      }
+
+      const alreadyInYear =
+        appState.customAnimeByYear[year].includes(val) ||
+        (appState.animeByYear?.[year] || []).includes(val);
+
+      if (!alreadyInYear) {
+        appState.customAnimeByYear[year].unshift(val);
         rebuildActiveAnimeList();
         saveStateToStorage();
         updateAnimeCountBadge();
+        renderDraftPoolPanel();
+        renderRightSeasonalPanel();
         if (appState.currentTab !== 'reveal') {
           renderVotingForm(appState.currentTab);
         }
-        showToast(`✅ 已將「${val}」加入作品選單！`);
+        showToast(`✅ 已將「${val}」加入 ${year} 年作品資料庫！`);
       } else {
-        showToast(`ℹ️ 「${val}」已經在自訂選單中了`);
+        showToast(`ℹ️ 「${val}」已經在 ${year} 年作品資料庫中了`);
       }
       input.value = '';
     }
 
     /**
      * ============================================================================
-     * 3. 可搜尋作品下拉選單元件
+     * 4. 右側季節作品一覽 & 左側三榜共用草稿清單邏輯
+     * ============================================================================
+     */
+    function buildWikiUrl(wikiTitle) {
+      const encoded = encodeURIComponent(String(wikiTitle || '').trim().replace(/\s+/g, '_'));
+      return `https://zh.wikipedia.org/zh-tw/${encoded}`;
+    }
+
+    function renderRightSeasonalPanel() {
+      const titleEl = document.getElementById('rightPanelYearTitle');
+      const linkEl = document.getElementById('wikiYearPageLink');
+      const container = document.getElementById('seasonalAnimeListContainer');
+      const searchInput = document.getElementById('rightPanelSearchInput');
+      if (!container) return;
+
+      const year = appState.selectedYear || DEFAULT_YEAR;
+      const query = (searchInput?.value || '').trim().toLowerCase();
+
+      if (titleEl) titleEl.textContent = `📚 ${year}年 作品一覽`;
+      if (linkEl) {
+        linkEl.classList.remove('hidden');
+        linkEl.href = `https://zh.wikipedia.org/zh-tw/${encodeURIComponent(`${year}年日本動畫列表`)}`;
+      }
+
+      const customList = getCustomAnimeForYear(year).filter(t => !query || t.toLowerCase().includes(query));
+      const seasons = appState.animeSeasonsByYear?.[year];
+      const fallbackList = appState.animeByYear?.[year];
+
+      const customBlockHTML = customList.length > 0
+        ? `
+          <div>
+            <div class="sticky top-0 z-10 bg-amber-50/95 backdrop-blur border border-amber-200 px-2.5 py-1 rounded-md text-xs font-bold text-amber-900 mb-1 flex items-center justify-between">
+              <span>📌 ${year}年手動補充作品</span>
+              <span class="text-[11px] font-normal text-amber-700">${customList.length} 部</span>
+            </div>
+            <div class="divide-y divide-zinc-100">
+              ${customList.map(t => renderRightAnimeRowHTML(t, t)).join('')}
+            </div>
+          </div>
+        `
+        : '';
+
+      if ((!seasons || seasons.length === 0) && (!fallbackList || fallbackList.length === 0)) {
+        if (customBlockHTML) {
+          container.innerHTML = customBlockHTML;
+        } else {
+          container.innerHTML = `
+            <div class="text-center py-6 space-y-2">
+              <p class="text-xs text-zinc-400">尚未載入 ${year} 年維基百科作品清單。</p>
+              <button type="button" onclick="fetchWikiYear('${year}', false)" class="text-xs bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 px-3 py-1.5 rounded-lg text-zinc-700 font-medium">
+                立即抓取 ${year} 年作品
+              </button>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      if (Array.isArray(seasons) && seasons.length > 0) {
+        let totalMatched = customList.length;
+        const blocksHTML = seasons.map(sec => {
+          const filteredItems = (sec.items || []).filter(item =>
+            !query || item.title.toLowerCase().includes(query)
+          );
+          if (filteredItems.length === 0) return '';
+          totalMatched += filteredItems.length;
+
+          return `
+            <div>
+              <div class="sticky top-0 z-10 bg-zinc-100/95 backdrop-blur border border-zinc-200 px-2.5 py-1 rounded-md text-xs font-bold text-zinc-800 mb-1 flex items-center justify-between">
+                <span>${escapeHtml(sec.season)}</span>
+                <span class="text-[11px] font-normal text-zinc-500">${filteredItems.length} 部</span>
+              </div>
+              <div class="divide-y divide-zinc-100">
+                ${filteredItems.map(item => renderRightAnimeRowHTML(item.title, item.wikiTitle || item.title)).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (totalMatched === 0) {
+          container.innerHTML = `<p class="text-xs text-zinc-400 py-6 text-center">找不到符合「${escapeHtml(query)}」的作品。</p>`;
+        } else {
+          container.innerHTML = customBlockHTML + blocksHTML;
+        }
+        return;
+      }
+
+      const filteredFallback = (fallbackList || []).filter(t => !query || t.toLowerCase().includes(query));
+      container.innerHTML = customBlockHTML + `
+        <div class="bg-amber-50 border border-amber-200 rounded-lg p-2 text-xs text-amber-800 mb-2 flex items-center justify-between gap-2">
+          <span>點擊重新抓取可載入按季分隔資料</span>
+          <button type="button" onclick="fetchWikiYear('${year}', false)" class="underline font-bold shrink-0">更新</button>
+        </div>
+        <div class="divide-y divide-zinc-100">
+          ${filteredFallback.map(t => renderRightAnimeRowHTML(t, t)).join('')}
+        </div>
+      `;
+    }
+
+    function renderRightAnimeRowHTML(title, wikiTitle) {
+      const inPool = (appState.draftPool || []).includes(title);
+      const wikiUrl = buildWikiUrl(wikiTitle);
+
+      return `
+        <div class="py-1.5 px-1 flex items-center justify-between gap-1.5 hover:bg-zinc-50 rounded group">
+          <a
+            href="${escapeHtml(wikiUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="點擊另開新分頁查看「${escapeHtml(title)}」維基百科"
+            class="text-xs text-zinc-800 hover:text-blue-600 hover:underline leading-snug flex-1 min-w-0 break-words"
+          >
+            ${escapeHtml(title)}
+          </a>
+          <button
+            type="button"
+            onclick="addToDraftPool('${escapeJsString(title)}')"
+            title="${inPool ? '已在草稿清單中' : '加入左側草稿清單（同作自動並列）'}"
+            class="w-6 h-6 rounded-md border text-xs font-bold flex items-center justify-center shrink-0 transition ${
+              inPool
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
+                : 'bg-white border-zinc-300 text-zinc-700 hover:bg-zinc-900 hover:text-white hover:border-zinc-900'
+            }"
+          >
+            ${inPool ? '✓' : '+'}
+          </button>
+        </div>
+      `;
+    }
+
+    function getActiveVotingCategory() {
+      return ALL_CATEGORIES.includes(appState.currentTab) ? appState.currentTab : 'char';
+    }
+
+    function getAnimePlacementInCategory(cat, animeTitle) {
+      const targetKey = getAnimeGroupKey(animeTitle);
+      if (!targetKey) return null;
+      const draft = appState.drafts?.[cat];
+      if (!draft) return null;
+
+      for (let i = 0; i < (draft.ranks || []).length; i++) {
+        const a = normalizeText(draft.ranks[i]?.anime);
+        if (a && getAnimeGroupKey(a) === targetKey) {
+          return { type: 'rank', index: i, label: `#${i + 1}` };
+        }
+      }
+
+      for (let s = 0; s < (draft.specials || []).length; s++) {
+        const a = normalizeText(draft.specials[s]?.anime);
+        if (a && getAnimeGroupKey(a) === targetKey) {
+          return { type: 'special', index: s, label: '特別獎' };
+        }
+      }
+
+      return null;
+    }
+
+    function addToDraftPool(animeTitle) {
+      const title = normalizeText(animeTitle);
+      if (!title) return;
+      if (!Array.isArray(appState.draftPool)) {
+        appState.draftPool = [];
+      }
+
+      if (appState.draftPool.includes(title)) {
+        showToast(`ℹ️ 「${title}」已經在草稿清單中了`);
+        return;
+      }
+
+      appState.draftPool.push(title);
+      appState.draftPool = sortDraftPoolGrouped(appState.draftPool);
+      saveStateToStorage();
+      renderDraftPoolPanel();
+      renderRightSeasonalPanel();
+      showToast(`➕ 已將「${title}」加入草稿清單`);
+    }
+
+    function removeFromDraftPool(index) {
+      if (!Array.isArray(appState.draftPool)) return;
+      const removed = appState.draftPool.splice(index, 1);
+      appState.draftPool = sortDraftPoolGrouped(appState.draftPool);
+      saveStateToStorage();
+      renderDraftPoolPanel();
+      renderRightSeasonalPanel();
+      if (removed.length > 0) {
+        showToast(`🗑️ 已從草稿清單移除「${removed[0]}」`);
+      }
+    }
+
+    function clearDraftPool() {
+      const list = appState.draftPool || [];
+      if (list.length === 0) return;
+
+      openConfirmModal(
+        '清空草稿清單',
+        `確定要清空草稿清單中的全部 ${list.length} 部作品嗎？`,
+        () => {
+          appState.draftPool = [];
+          saveStateToStorage();
+          renderDraftPoolPanel();
+          renderRightSeasonalPanel();
+          showToast('🗑️ 已清空草稿清單');
+        }
+      );
+    }
+
+    function fillDraftPoolItemToNextEmptyRank(index) {
+      if (appState.isAllLocked) {
+        showToast('🔒 目前榜單已鎖定，請先解除鎖定再填入排名');
+        return;
+      }
+      const cat = getActiveVotingCategory();
+      const rawTitle = appState.draftPool?.[index];
+      if (!rawTitle) return;
+
+      const targetTitle = getMergedAnimeNameForBallot(rawTitle);
+
+      const existing = getAnimePlacementInCategory(cat, targetTitle);
+      if (existing) {
+        showToast(`⚠️ 「${targetTitle}」已經存在於${CATEGORY_META[cat].shortName}（${existing.label}），每個榜單限填入一次！`);
+        return;
+      }
+
+      const draft = appState.drafts[cat];
+      const ranks = draft?.ranks || [];
+      const emptyIdx = ranks.findIndex(r => !normalizeText(r.anime));
+
+      if (emptyIdx !== -1) {
+        ranks[emptyIdx].anime = targetTitle;
+        saveStateToStorage();
+        renderVotingForm(cat);
+        renderDraftPoolPanel();
+        showToast(`✅ 已將「${targetTitle}」填入${CATEGORY_META[cat].shortName}第 ${emptyIdx + 1} 名！`);
+      } else {
+        if (!Array.isArray(draft.specials)) {
+          draft.specials = [];
+        }
+        draft.specials.push({
+          award: '特別獎',
+          name: '',
+          anime: targetTitle
+        });
+        saveStateToStorage();
+        renderVotingForm(cat);
+        renderDraftPoolPanel();
+        showToast(`✨ 1~10 名已滿，已將「${targetTitle}」填入${CATEGORY_META[cat].shortName}特別獎！`);
+      }
+    }
+
+    function renderDraftPoolPanel() {
+      appState.draftPool = sortDraftPoolGrouped(appState.draftPool || []);
+      const list = appState.draftPool;
+      const currentCat = getActiveVotingCategory();
+      const countBadge = document.getElementById('draftPoolCountBadge');
+      const container = document.getElementById('draftPoolListContainer');
+
+      if (countBadge) {
+        countBadge.textContent = `${list.length} 部`;
+      }
+      if (!container) return;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <p class="text-xs text-zinc-400 py-8 text-center leading-relaxed">
+            目前草稿清單是空的。<br>
+            可在右側作品一覽按「+」紀錄作品。
+          </p>
+        `;
+        return;
+      }
+
+      const groupCounts = new Map();
+      list.forEach(t => {
+        const gk = getAnimeGroupKey(t);
+        groupCounts.set(gk, (groupCounts.get(gk) || 0) + 1);
+      });
+
+      container.innerHTML = list.map((title, idx) => {
+        const gk = getAnimeGroupKey(title);
+        const isGroupedMulti = (groupCounts.get(gk) || 0) > 1;
+        const targetBallotName = getMergedAnimeNameForBallot(title);
+
+        const statusBadges = ALL_CATEGORIES.map(c => {
+          const placed = getAnimePlacementInCategory(c, targetBallotName);
+          if (!placed) return '';
+          return `<span class="inline-block text-[10px] font-medium bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.2 rounded">${CATEGORY_META[c].tinyName}${placed.label}</span>`;
+        }).filter(Boolean).join('');
+
+        const placedInCurrent = Boolean(getAnimePlacementInCategory(currentCat, targetBallotName));
+
+        return `
+          <div class="bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-2 flex items-start justify-between gap-2 hover:border-zinc-400 transition">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-medium text-zinc-800 break-words leading-snug">
+                ${escapeHtml(title)}
+              </div>
+              <div class="flex flex-wrap items-center gap-1 mt-1">
+                ${isGroupedMulti ? `<span class="inline-block text-[10px] bg-zinc-200/80 text-zinc-700 border border-zinc-300 px-1.5 py-0.2 rounded">同作並列：${escapeHtml(targetBallotName)}</span>` : ''}
+                ${statusBadges}
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0 pt-0.5">
+              ${placedInCurrent
+                ? `<span class="text-[11px] bg-zinc-200 text-zinc-600 px-1.5 py-0.5 rounded font-medium select-none" title="已存在於目前${CATEGORY_META[currentCat].shortName}">已填入</span>`
+                : `<button
+                    type="button"
+                    onclick="fillDraftPoolItemToNextEmptyRank(${idx})"
+                    title="填入目前${CATEGORY_META[currentCat].shortName}（1~10名滿後自動填入特別獎）"
+                    class="text-[11px] bg-white hover:bg-zinc-900 hover:text-white border border-zinc-300 text-zinc-700 px-1.5 py-0.5 rounded font-medium transition"
+                  >填入</button>`
+              }
+              <button
+                type="button"
+                onclick="removeFromDraftPool(${idx})"
+                title="從草稿移除"
+                class="text-xs text-zinc-400 hover:text-red-600 px-1 py-0.5 rounded"
+              >✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * ============================================================================
+     * 5. 可搜尋作品下拉選單元件
      * ============================================================================
      */
     let dropdownUidCounter = 0;
@@ -771,6 +1457,12 @@
       `;
     }
 
+    function getCombinedDropdownCandidates() {
+      const pool = appState.draftPool || [];
+      const combined = new Set([...pool, ...appState.animeList]);
+      return Array.from(combined);
+    }
+
     function openAnimeDropdown(uid) {
       if (appState.isAllLocked) return;
       closeAllAnimeDropdowns(uid);
@@ -804,37 +1496,54 @@
       const menu = document.getElementById(`${uid}-menu`);
       if (!menu) return;
       const q = (query || '').trim().toLowerCase();
+      const allCandidates = getCombinedDropdownCandidates();
+      const poolSet = new Set(appState.draftPool || []);
+
       const filtered = q
-        ? appState.animeList.filter(a => a.toLowerCase().includes(q))
-        : appState.animeList;
+        ? allCandidates.filter(a => a.toLowerCase().includes(q))
+        : allCandidates;
 
       if (filtered.length === 0) {
         menu.innerHTML = `
           <div class="px-3 py-2 text-xs text-zinc-500">
-            找不到相符作品，可直接保留目前輸入文字，或點擊上方「+ 加入選單」。
+            找不到相符作品，可直接保留目前輸入文字，或點擊上方「+ 加入本年選單」。
           </div>
         `;
         return;
       }
 
-      menu.innerHTML = filtered.slice(0, 80).map(title => `
-        <button
-          type="button"
-          onmousedown="selectAnimeDropdownOption('${uid}', '${escapeJsString(title)}')"
-          class="w-full text-left px-3 py-2 hover:bg-zinc-100 text-zinc-800 truncate block"
-        >${escapeHtml(title)}</button>
-      `).join('');
+      menu.innerHTML = filtered.slice(0, 80).map(title => {
+        const isDraftItem = poolSet.has(title);
+        const merged = getMergedAnimeNameForBallot(title);
+        const showMergedHint = merged && merged !== title;
+        return `
+          <button
+            type="button"
+            onmousedown="selectAnimeDropdownOption('${uid}', '${escapeJsString(merged || title)}', '${escapeJsString(title)}')"
+            class="w-full text-left px-3 py-2 hover:bg-zinc-100 text-zinc-800 flex items-center justify-between gap-2"
+          >
+            <div class="truncate">
+              <span>${escapeHtml(title)}</span>
+              ${showMergedHint ? `<span class="text-[11px] text-zinc-500 ml-1">→ 合併為「${escapeHtml(merged)}」</span>` : ''}
+            </div>
+            ${isDraftItem ? '<span class="text-[10px] bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded shrink-0">草稿</span>' : ''}
+          </button>
+        `;
+      }).join('');
     }
 
-    function selectAnimeDropdownOption(uid, value) {
+    function selectAnimeDropdownOption(uid, mergedValue, rawValue = '') {
       const input = document.getElementById(`${uid}-input`);
       const menu = document.getElementById(`${uid}-menu`);
       if (input) {
-        input.value = value;
+        input.value = mergedValue;
         input.dispatchEvent(new Event('input', { bubbles: true }));
       }
       if (menu) {
         menu.classList.add('hidden');
+      }
+      if (rawValue && rawValue !== mergedValue) {
+        showToast(`🔗 已將「${rawValue}」合併為「${mergedValue}」填入`);
       }
     }
 
@@ -854,7 +1563,7 @@
 
     /**
      * ============================================================================
-     * 4. 統一拖曳交換引擎（支援 1~10 名互換、特別獎互換、以及 1~10 名 ↔ 特別獎跨區互換）
+     * 6. 統一拖曳交換引擎
      * ============================================================================
      */
     let dragSource = null;
@@ -906,6 +1615,7 @@
 
       saveStateToStorage();
       renderVotingForm(cat);
+      renderDraftPoolPanel();
       showToast(`🔀 已交換「${getItemLabel(src.type, src.index)}」與「${getItemLabel(dst.type, dst.index)}」`);
     }
 
@@ -1004,7 +1714,7 @@
 
     /**
      * ============================================================================
-     * 5. 頁籤切換與投票者資訊
+     * 7. 頁籤切換與投票者資訊
      * ============================================================================
      */
     function switchTab(tab) {
@@ -1021,16 +1731,18 @@
         }
       });
 
-      const votingSec = document.getElementById('votingSection');
+      const workspaceSec = document.getElementById('votingWorkspace');
       const revealSec = document.getElementById('revealSection');
 
       if (tab === 'reveal') {
-        votingSec.classList.add('hidden');
+        workspaceSec.classList.add('hidden');
         revealSec.classList.remove('hidden');
         renderRevealDashboard();
       } else {
         revealSec.classList.add('hidden');
-        votingSec.classList.remove('hidden');
+        workspaceSec.classList.remove('hidden');
+        renderDraftPoolPanel();
+        renderRightSeasonalPanel();
         renderVotingForm(tab);
       }
     }
@@ -1043,7 +1755,7 @@
 
     /**
      * ============================================================================
-     * 6. 渲染 Day 1 ~ Day 3 排名填寫表單（鎖定後維持內容唯讀顯示）
+     * 8. 渲染 Day 1 ~ Day 3 排名填寫表單
      * ============================================================================
      */
     async function renderVotingForm(cat) {
@@ -1065,23 +1777,21 @@
       const lockedBanner = document.getElementById('lockedOverlayBanner');
       const btnAddSpecial = document.getElementById('btnAddSpecial');
       const btnClearCurrent = document.getElementById('btnClearCurrent');
-      const btnRestoreCode = document.getElementById('btnRestoreCode');
       const btnLock = document.getElementById('btnLockAndGenerate');
 
       if (isLocked) {
         lockedBanner.classList.remove('hidden');
         btnAddSpecial.classList.add('hidden');
         btnClearCurrent.classList.add('hidden');
-        btnRestoreCode.classList.add('hidden');
         btnLock.classList.add('hidden');
 
-        // 顯示整合了哪些類別
         const filledLabels = ALL_CATEGORIES
           .filter(c => draftHasAnyEntry(appState.drafts[c]))
           .map(c => CATEGORY_META[c].shortName);
+
         const summaryEl = document.getElementById('includedCatsSummary');
         if (summaryEl) {
-          summaryEl.textContent = filledLabels.length > 0 ? `內含：${filledLabels.join('、')}` : '無填寫內容';
+          summaryEl.textContent = filledLabels.length > 0 ? `已含 ${filledLabels.join('、')}` : '無填寫榜單';
         }
 
         const code = await encodeAllBallotsToShortCipher();
@@ -1093,7 +1803,6 @@
         lockedBanner.classList.add('hidden');
         btnAddSpecial.classList.remove('hidden');
         btnClearCurrent.classList.remove('hidden');
-        btnRestoreCode.classList.remove('hidden');
         btnLock.classList.remove('hidden');
       }
 
@@ -1186,7 +1895,7 @@
 
       const specialContainer = document.getElementById('specialListContainer');
       if (draft.specials.length === 0) {
-        specialContainer.innerHTML = `<p class="text-xs text-zinc-400 py-2">${isLocked ? '本榜單未填寫特別獎。' : '尚未新增特別獎（點擊右上方「+ 新增特別獎」即可新增）。'}</p>`;
+        specialContainer.innerHTML = `<p class="text-xs text-zinc-400 py-2">${isLocked ? '本榜單未填寫特別獎。' : '尚未新增特別獎（點擊右上方「+ 新增特別獎」或草稿填入後 1~10 名已滿時會自動加入）。'}</p>`;
       } else {
         specialContainer.innerHTML = draft.specials.map((sp, sIdx) => {
           const dragAttrs = isLocked
@@ -1213,8 +1922,8 @@
               >⋮⋮</span>`;
 
           const awardInputClass = isLocked
-            ? 'flex-1 sm:w-40 bg-zinc-100 text-zinc-700 cursor-not-allowed border border-zinc-300 rounded-lg px-3 py-1.5 text-sm'
-            : 'flex-1 sm:w-40 bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700';
+            ? 'flex-1 sm:w-36 bg-zinc-100 text-zinc-700 cursor-not-allowed border border-zinc-300 rounded-lg px-3 py-1.5 text-sm'
+            : 'flex-1 sm:w-36 bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700';
 
           const deleteBtnHTML = isLocked
             ? ''
@@ -1253,8 +1962,8 @@
             ? '（未填寫）'
             : (cat === 'char' ? '輸入角色名稱...' : '輸入歌曲名稱...');
           const itemInputClass = isLocked
-            ? 'sm:w-44 bg-zinc-100 text-zinc-700 cursor-not-allowed border border-zinc-300 rounded-lg px-3 py-1.5 text-sm'
-            : 'sm:w-44 bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700';
+            ? 'sm:w-36 bg-zinc-100 text-zinc-700 cursor-not-allowed border border-zinc-300 rounded-lg px-3 py-1.5 text-sm'
+            : 'sm:w-36 bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700';
 
           return `
             <div
@@ -1297,6 +2006,9 @@
       if (appState.isAllLocked) return;
       appState.drafts[cat].ranks[index][field] = value;
       saveStateToStorage();
+      if (field === 'anime') {
+        renderDraftPoolPanel();
+      }
     }
 
     function addSpecialAwardRow() {
@@ -1313,6 +2025,9 @@
       if (appState.drafts[cat]?.specials[index]) {
         appState.drafts[cat].specials[index][field] = value;
         saveStateToStorage();
+        if (field === 'anime') {
+          renderDraftPoolPanel();
+        }
       }
     }
 
@@ -1322,6 +2037,7 @@
         appState.drafts[cat].specials.splice(index, 1);
         saveStateToStorage();
         renderVotingForm(cat);
+        renderDraftPoolPanel();
       }
     }
 
@@ -1335,6 +2051,7 @@
           appState.drafts[cat] = createEmptyDraft();
           saveStateToStorage();
           renderVotingForm(cat);
+          renderDraftPoolPanel();
           showToast('🗑️ 已清空本頁內容');
         }
       );
@@ -1342,7 +2059,7 @@
 
     /**
      * ============================================================================
-     * 7. 記事本純文字格式化與剪貼簿工具
+     * 9. 記事本純文字格式化與剪貼簿工具
      * ============================================================================
      */
     function formatBallotAsNotepad(cat, voter, draft) {
@@ -1416,10 +2133,11 @@
 
     /**
      * ============================================================================
-     * 8. 統一 ANIMERANK:: 前綴的精簡壓縮編碼與向下相容解碼
+     * 10. 「算分代碼 (ANIMERANK::)」與「面板記錄代碼 (ANIMERANK_SAVE::)」分離編解碼
      * ============================================================================
      */
     const CIPHER_PREFIX = 'ANIMERANK::';
+    const SAVE_PREFIX = 'ANIMERANK_SAVE::';
 
     function draftHasAnyEntry(draft) {
       if (!draft) return false;
@@ -1471,6 +2189,37 @@
       writer.close();
       const buf = await new Response(ds.readable).arrayBuffer();
       return new Uint8Array(buf);
+    }
+
+    async function encodeWithPrefix(prefix, payloadObj) {
+      const jsonStr = JSON.stringify(payloadObj);
+      const utf8Bytes = new TextEncoder().encode(jsonStr);
+      try {
+        const compressed = await deflateRawBytes(utf8Bytes);
+        if (compressed && compressed.length < utf8Bytes.length) {
+          return prefix + 'z' + uint8ToBase64Url(compressed);
+        }
+      } catch (e) {
+        console.warn('Deflate 壓縮略過，改用未壓縮格式:', e);
+      }
+      return prefix + 'u' + uint8ToBase64Url(utf8Bytes);
+    }
+
+    async function decodePrefixedPayload(token, expectedPrefix) {
+      const trimmed = (token || '').trim();
+      if (!trimmed.startsWith(expectedPrefix)) {
+        throw new Error(`代碼必須以 ${expectedPrefix} 開頭`);
+      }
+      const body = trimmed.slice(expectedPrefix.length);
+      if (!body) throw new Error('代碼內容為空');
+      const mode = body[0];
+      if (mode !== 'z' && mode !== 'u') {
+        throw new Error('不支援的編碼模式');
+      }
+      const rawBytes = base64UrlToUint8(body.slice(1));
+      const jsonBytes = mode === 'z' ? await inflateRawBytes(rawBytes) : rawBytes;
+      const jsonStr = new TextDecoder().decode(jsonBytes);
+      return JSON.parse(jsonStr);
     }
 
     function packCategoryCompact(cat, draft) {
@@ -1549,9 +2298,6 @@
       return { ranks, specials };
     }
 
-    /**
-     * 將目前三個榜單整合成一組壓縮短代碼（回傳 ANIMERANK::z... 或 ANIMERANK::u...）
-     */
     async function encodeAllBallotsToShortCipher() {
       const voter = (appState.voterName || '').trim() || '匿名朋友';
       const catKeyMap = { char: 'c', song: 's', anime: 'a' };
@@ -1563,58 +2309,39 @@
         }
       });
 
-      const compactPayload = [2, voter, dataObj];
-      const jsonStr = JSON.stringify(compactPayload);
-      const utf8Bytes = new TextEncoder().encode(jsonStr);
-
-      try {
-        const compressed = await deflateRawBytes(utf8Bytes);
-        if (compressed && compressed.length < utf8Bytes.length) {
-          return CIPHER_PREFIX + 'z' + uint8ToBase64Url(compressed);
-        }
-      } catch (e) {
-        console.warn('Deflate 壓縮略過，改用未壓縮精簡格式:', e);
-      }
-
-      return CIPHER_PREFIX + 'u' + uint8ToBase64Url(utf8Bytes);
+      return encodeWithPrefix(CIPHER_PREFIX, [2, voter, dataObj]);
     }
 
-    /**
-     * 解析代碼（統一支援 ANIMERANK::z... 壓縮整合格式、ANIMERANK::u... 未壓縮整合格式、以及舊版 ANIMERANK::eyJ... JSON 單頁格式）
-     */
     async function decodeAnyCipherToBallots(token) {
       const trimmed = (token || '').trim();
       if (!trimmed.startsWith(CIPHER_PREFIX)) {
-        throw new Error('代碼必須以 ANIMERANK:: 開頭');
+        throw new Error('算分代碼必須以 ANIMERANK:: 開頭');
       }
-
       const body = trimmed.slice(CIPHER_PREFIX.length);
       if (!body) throw new Error('代碼內容為空');
 
       const mode = body[0];
-
-      // 1. 新式精簡整合格式（z = deflate 壓縮 + base64url, u = 未壓縮 + base64url）
       if (mode === 'z' || mode === 'u') {
-        const b64Part = body.slice(1);
-        const rawBytes = base64UrlToUint8(b64Part);
+        const rawBytes = base64UrlToUint8(body.slice(1));
         const jsonBytes = mode === 'z' ? await inflateRawBytes(rawBytes) : rawBytes;
         const jsonStr = new TextDecoder().decode(jsonBytes);
         const arr = JSON.parse(jsonStr);
 
-        if (!Array.isArray(arr) || arr[0] !== 2 || typeof arr[2] !== 'object') {
-          throw new Error('無效的整合榜單結構');
+        if (!Array.isArray(arr) || (arr[0] !== 2 && arr[0] !== 3) || typeof arr[2] !== 'object') {
+          throw new Error('無效的算分代碼結構');
         }
 
+        const version = arr[0];
         const voter = String(arr[1] || '匿名朋友');
         const dataObj = arr[2];
         const keyToCat = { c: 'char', s: 'song', a: 'anime' };
-        const resultBallots = [];
+        const result = [];
 
         Object.entries(keyToCat).forEach(([shortKey, cat]) => {
           if (dataObj[shortKey]) {
             const unpacked = unpackCategoryCompact(cat, dataObj[shortKey]);
-            resultBallots.push({
-              v: 2,
+            result.push({
+              v: version,
               cat,
               voter,
               ranks: unpacked.ranks,
@@ -1623,13 +2350,12 @@
           }
         });
 
-        if (resultBallots.length === 0) {
-          throw new Error('代碼中沒有任何有效的榜單資料');
+        if (result.length === 0) {
+          throw new Error('算分代碼中沒有任何有效的榜單資料');
         }
-        return resultBallots;
+        return result;
       }
 
-      // 2. 舊版單頁 Base64 JSON 格式
       const binary = atob(body);
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) {
@@ -1643,81 +2369,116 @@
       return [obj];
     }
 
+    async function encodeWorkspaceBackupCode() {
+      const year = appState.selectedYear || DEFAULT_YEAR;
+      const catKeyMap = { char: 'c', song: 's', anime: 'a' };
+      const draftsPacked = {};
+      ALL_CATEGORIES.forEach(cat => {
+        draftsPacked[catKeyMap[cat]] = packCategoryCompact(cat, appState.drafts[cat]);
+      });
+
+      const backupPayload = {
+        v: 1,
+        voter: appState.voterName || '',
+        year,
+        pool: appState.draftPool || [],
+        custom: getCustomAnimeForYear(year),
+        drafts: draftsPacked
+      };
+
+      return encodeWithPrefix(SAVE_PREFIX, backupPayload);
+    }
+
+    async function openWorkspaceBackupModal() {
+      const exportArea = document.getElementById('workspaceBackupExportArea');
+      const importInput = document.getElementById('workspaceBackupImportInput');
+      exportArea.value = await encodeWorkspaceBackupCode();
+      importInput.value = '';
+      document.getElementById('workspaceBackupModal').classList.remove('hidden');
+    }
+
+    function closeWorkspaceBackupModal() {
+      document.getElementById('workspaceBackupModal').classList.add('hidden');
+    }
+
+    async function refreshAndCopyWorkspaceCode() {
+      const code = await encodeWorkspaceBackupCode();
+      const exportArea = document.getElementById('workspaceBackupExportArea');
+      exportArea.value = code;
+      copyTextToClipboard(code);
+      showToast('💾 已產生並複製「面板編輯記錄代碼」');
+    }
+
+    async function applyWorkspaceBackupCode() {
+      const raw = (document.getElementById('workspaceBackupImportInput').value || '').trim();
+      if (!raw) {
+        showToast('⚠️ 請貼入 ANIMERANK_SAVE:: 開頭的面板記錄代碼');
+        return;
+      }
+
+      try {
+        const data = await decodePrefixedPayload(raw, SAVE_PREFIX);
+        if (!data || typeof data !== 'object' || !data.drafts) {
+          throw new Error('無效的面板記錄結構');
+        }
+
+        if (typeof data.voter === 'string') {
+          appState.voterName = data.voter;
+        }
+
+        const yr = String(data.year || DEFAULT_YEAR);
+        if (AVAILABLE_YEARS.includes(yr)) {
+          appState.selectedYear = yr;
+        }
+        const activeYr = appState.selectedYear || DEFAULT_YEAR;
+
+        if (Array.isArray(data.custom)) {
+          const prevCustom = getCustomAnimeForYear(activeYr);
+          appState.customAnimeByYear[activeYr] = Array.from(new Set([...data.custom, ...prevCustom]));
+        }
+
+        if (Array.isArray(data.pool)) {
+          appState.draftPool = sortDraftPoolGrouped(
+            Array.from(new Set(data.pool.map(s => normalizeText(s)).filter(Boolean)))
+          );
+        }
+
+        const keyToCat = { c: 'char', s: 'song', a: 'anime' };
+        Object.entries(keyToCat).forEach(([shortKey, cat]) => {
+          if (data.drafts[shortKey]) {
+            appState.drafts[cat] = unpackCategoryCompact(cat, data.drafts[shortKey]);
+          }
+        });
+
+        appState.isAllLocked = false;
+        populateYearSelectUI();
+        rebuildActiveAnimeList();
+        saveStateToStorage();
+        updateAnimeCountBadge();
+        closeWorkspaceBackupModal();
+        switchTab(appState.currentTab === 'reveal' ? 'char' : appState.currentTab);
+
+        const cachedSeasons = appState.animeSeasonsByYear?.[activeYr];
+        if (!Array.isArray(cachedSeasons) || cachedSeasons.length === 0) {
+          fetchWikiYear(activeYr, true);
+        }
+
+        showToast('💾 已完整還原整個面板編輯記錄！');
+      } catch (e) {
+        console.warn('還原面板記錄失敗:', e);
+        showToast('⚠️ 面板記錄代碼無效或已損毀');
+      }
+    }
+
     function extractAllCodeTokens(rawText) {
       const regex = /ANIMERANK::[A-Za-z0-9\-_+/=]+/g;
       return (rawText || '').match(regex) || [];
     }
 
-    function openRestoreCodeModal() {
-      document.getElementById('restoreCodeInput').value = '';
-      document.getElementById('restoreCodeModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('restoreCodeInput').focus(), 50);
-    }
-
-    function closeRestoreCodeModal() {
-      document.getElementById('restoreCodeModal').classList.add('hidden');
-    }
-
-    async function applyRestoreCode() {
-      const raw = document.getElementById('restoreCodeInput').value || '';
-      const tokens = extractAllCodeTokens(raw);
-      if (tokens.length === 0) {
-        showToast('⚠️ 找不到有效的加密代碼（需包含 ANIMERANK:: 開頭字串）');
-        return;
-      }
-
-      try {
-        const restoredCats = [];
-        for (const token of tokens) {
-          const ballots = await decodeAnyCipherToBallots(token);
-          ballots.forEach(ballot => {
-            const targetCat = ballot.cat;
-            const restoredRanks = Array.from({ length: 10 }, (_, idx) => ({
-              name: ballot.ranks[idx]?.name || '',
-              anime: ballot.ranks[idx]?.anime || ''
-            }));
-            const restoredSpecials = Array.isArray(ballot.specials)
-              ? ballot.specials.map(s => ({
-                  award: s.award || '',
-                  name: s.name || '',
-                  anime: s.anime || ''
-                }))
-              : [];
-
-            if (ballot.voter && ballot.voter !== '匿名朋友') {
-              appState.voterName = ballot.voter;
-            }
-            appState.drafts[targetCat] = {
-              ranks: restoredRanks,
-              specials: restoredSpecials
-            };
-            if (!restoredCats.includes(targetCat)) {
-              restoredCats.push(targetCat);
-            }
-          });
-        }
-
-        appState.isAllLocked = false;
-        saveStateToStorage();
-        closeRestoreCodeModal();
-
-        const nextTab = restoredCats.includes(appState.currentTab)
-          ? appState.currentTab
-          : (restoredCats[0] || 'char');
-        switchTab(nextTab);
-
-        const labelStr = restoredCats.map(c => CATEGORY_META[c].shortName).join('、');
-        showToast(`✅ 已成功還原「${labelStr}」的排名記錄！`);
-      } catch (e) {
-        console.warn('還原代碼失敗:', e);
-        showToast('⚠️ 代碼解析失敗，請確認複製的代碼是否完整無缺');
-      }
-    }
-
     async function lockAndGenerateAllCode() {
       const voter = (appState.voterName || '').trim();
       if (!voter) {
-        showToast('⚠️ 請先在右上角輸入「你的暱稱」，再鎖定產生代碼！');
+        showToast('⚠️ 請先在右上角輸入「你的暱稱」，再鎖定產生算分代碼！');
         document.getElementById('voterName').focus();
         return;
       }
@@ -1734,8 +2495,7 @@
 
       const code = document.getElementById('cipherCodeOutput').value;
       copyTextToClipboard(code);
-      const labelStr = filledCats.map(c => CATEGORY_META[c].shortName).join('、');
-      showToast(`🔒 已鎖定為唯讀狀態（${labelStr}）並複製整合短代碼（共 ${code.length} 字元）！`);
+      showToast(`🔒 已鎖定（${filledCats.map(c => CATEGORY_META[c].shortName).join('、')}）並複製算分代碼（共 ${code.length} 字元）！`);
     }
 
     function unlockAllCategories() {
@@ -1755,12 +2515,12 @@
       const code = document.getElementById('cipherCodeOutput').value;
       if (!code) return;
       copyTextToClipboard(code);
-      showToast('📋 已複製整合短代碼！');
+      showToast('📋 已複製算分代碼！');
     }
 
     /**
      * ============================================================================
-     * 9. 開獎倒數控制與代碼批次匯入
+     * 11. 開獎倒數控制與算分代碼批次匯入
      * ============================================================================
      */
     let countdownTimerId = null;
@@ -1805,7 +2565,7 @@
       const matches = extractAllCodeTokens(raw);
 
       if (matches.length === 0) {
-        showToast('⚠️ 找不到有效的加密代碼（需包含 ANIMERANK:: 開頭字串）');
+        showToast('⚠️ 找不到有效的算分代碼（需包含 ANIMERANK:: 開頭字串）');
         return;
       }
 
@@ -1823,7 +2583,7 @@
           });
           codeSuccessCount++;
         } catch (e) {
-          console.warn('代碼解析失敗:', e);
+          console.warn('算分代碼解析失敗:', e);
           failCount++;
         }
       }
@@ -1833,9 +2593,9 @@
       renderRevealDashboard();
 
       if (failCount > 0) {
-        showToast(`📥 成功匯入 ${codeSuccessCount} 組代碼（共 ${ballotSuccessCount} 份子榜單，${failCount} 組格式錯誤略過）`);
+        showToast(`📥 成功匯入 ${codeSuccessCount} 組算分代碼（共 ${ballotSuccessCount} 份子榜單，${failCount} 組格式錯誤略過）`);
       } else {
-        showToast(`📥 成功匯入 ${codeSuccessCount} 組代碼（解出 ${ballotSuccessCount} 份子榜單）並完成算分！`);
+        showToast(`📥 成功匯入 ${codeSuccessCount} 組算分代碼（解出 ${ballotSuccessCount} 份子榜單）並完成算分！`);
       }
     }
 
@@ -1879,38 +2639,9 @@
 
     /**
      * ============================================================================
-     * 10. 開獎後人工同作歸類管理 & 核心算分引擎（含同分並列競爭排名）
+     * 12. 開獎後人工同作歸類管理 & 核心算分引擎
      * ============================================================================
      */
-    function normalizeText(str) {
-      return (str || '').trim().replace(/\s+/g, ' ');
-    }
-
-    function buildAliasLookup() {
-      const lookup = new Map();
-      (appState.mergeRules || []).forEach(rule => {
-        const canonical = normalizeText(rule.canonical);
-        if (!canonical) return;
-        lookup.set(canonical.toLowerCase(), canonical);
-        (rule.aliases || []).forEach(alias => {
-          const a = normalizeText(alias);
-          if (a) {
-            lookup.set(a.toLowerCase(), canonical);
-          }
-        });
-      });
-      return lookup;
-    }
-
-    function resolveCanonicalAnime(rawAnime, aliasLookup) {
-      const cleaned = normalizeText(rawAnime);
-      if (!cleaned) return '';
-      if (aliasLookup && aliasLookup.has(cleaned.toLowerCase())) {
-        return aliasLookup.get(cleaned.toLowerCase());
-      }
-      return cleaned;
-    }
-
     function addMergeRule() {
       const targetInput = document.getElementById('mergeTargetInput');
       const aliasesInput = document.getElementById('mergeAliasesInput');
@@ -1958,6 +2689,7 @@
         });
       }
 
+      appState.draftPool = sortDraftPoolGrouped(appState.draftPool || []);
       saveStateToStorage();
       targetInput.value = '';
       aliasesInput.value = '';
@@ -1967,6 +2699,7 @@
 
     function removeMergeRule(ruleId) {
       appState.mergeRules = (appState.mergeRules || []).filter(r => r.id !== ruleId);
+      appState.draftPool = sortDraftPoolGrouped(appState.draftPool || []);
       saveStateToStorage();
       renderRevealDashboard();
       showToast('🗑️ 已移除該組同作歸類規則，分數已還原');
@@ -1979,6 +2712,7 @@
         '確定要清除所有手動建立的同作名稱歸類規則嗎？',
         () => {
           appState.mergeRules = [];
+          appState.draftPool = sortDraftPoolGrouped(appState.draftPool || []);
           saveStateToStorage();
           renderRevealDashboard();
           showToast('🗑️ 已清除全部同作歸類規則');
@@ -1986,7 +2720,7 @@
       );
     }
 
-    function renderMergePanel(observedAnimeList) {
+    function renderMergePanel() {
       const rules = appState.mergeRules || [];
       const countEl = document.getElementById('mergeRuleCount');
       const listEl = document.getElementById('mergeRulesList');
@@ -1994,7 +2728,7 @@
 
       if (listEl) {
         if (rules.length === 0) {
-          listEl.innerHTML = `<p class="text-xs text-zinc-400">尚未建立任何同作歸類規則。</p>`;
+          listEl.innerHTML = `<p class="text-xs text-zinc-400">尚未建立任何同作歸類規則（單一季別自動保留原名；同作多季／上下半同時出現時自動合併）。</p>`;
         } else {
           listEl.innerHTML = rules.map(rule => `
             <div class="flex items-center justify-between gap-2 bg-zinc-50 border border-zinc-200 rounded-lg px-3 py-2 text-xs sm:text-sm">
@@ -2015,10 +2749,6 @@
       }
     }
 
-    /**
-     * 為已依 total 降冪排序的陣列計算標準競爭排名（同分並列同名次，後續名次跳號）
-     * 例如：分數 [10, 8, 8, 5] -> rank 分別為 [1, 2, 2, 4]
-     */
     function assignCompetitionRanks(sortedItems) {
       let currentRank = 1;
       return sortedItems.map((item, idx) => {
@@ -2032,20 +2762,48 @@
       });
     }
 
+    /**
+     * 掃描所有已匯入選票與目前年份作品庫，找出「同一個基底名稱對應到 2 種以上不同原始寫法」的群組
+     * （只有這類群組才會自動剝除期數／上下半後綴合併；若全場只有單一季別則保留原季別）
+     */
+    function buildMultiVariantBaseKeys(ballots) {
+      const variantsByBase = new Map();
+
+      const recordTitle = (raw) => {
+        const cleaned = normalizeText(raw);
+        if (!cleaned) return;
+        const stripped = stripSplitSeasonSuffix(cleaned);
+        const baseKey = (stripped || cleaned).toLowerCase();
+        if (!variantsByBase.has(baseKey)) {
+          variantsByBase.set(baseKey, new Set());
+        }
+        variantsByBase.get(baseKey).add(cleaned);
+      };
+
+      (appState.animeList || []).forEach(recordTitle);
+      (ballots || []).forEach(b => {
+        (b.ranks || []).forEach(r => recordTitle(r.anime));
+        (b.specials || []).forEach(s => recordTitle(s.anime));
+      });
+
+      const multiKeys = new Set();
+      variantsByBase.forEach((set, baseKey) => {
+        if (set.size > 1) {
+          multiKeys.add(baseKey);
+        }
+      });
+      return multiKeys;
+    }
+
     function calculateAllScores() {
       const ballots = Object.values(appState.importedBallots);
       const aliasLookup = buildAliasLookup();
+      const multiVariantBaseKeys = buildMultiVariantBaseKeys(ballots);
 
       const charMap = new Map();
       const songMap = new Map();
       const overallAnimeMap = new Map();
       const singleAnimeMap = new Map();
-      const rawObservedSet = new Set();
-
-      function recordObserved(rawName) {
-        const cleaned = normalizeText(rawName);
-        if (cleaned) rawObservedSet.add(cleaned);
-      }
 
       function ensureOverallAnime(canonicalTitle) {
         if (!canonicalTitle) return null;
@@ -2087,12 +2845,11 @@
           const rankNum = idx + 1;
           const name = normalizeText(item.name);
           const rawAnime = normalizeText(item.anime);
-          if (rawAnime) recordObserved(rawAnime);
-          const anime = resolveCanonicalAnime(rawAnime, aliasLookup);
+          const anime = resolveCanonicalAnime(rawAnime, aliasLookup, multiVariantBaseKeys);
 
           if (cat === 'anime') {
             if (!anime) return;
-            const srcTag = rawAnime && rawAnime !== anime ? ` [原名:${rawAnime}]` : '';
+            const srcTag = rawAnime && rawAnime !== anime ? ` [合併:${rawAnime}]` : '';
             addScoreEntry(
               singleAnimeMap,
               anime.toLowerCase(),
@@ -2155,12 +2912,11 @@
           const award = normalizeText(sp.award) || '特別獎';
           const name = normalizeText(sp.name);
           const rawAnime = normalizeText(sp.anime);
-          if (rawAnime) recordObserved(rawAnime);
-          const anime = resolveCanonicalAnime(rawAnime, aliasLookup);
+          const anime = resolveCanonicalAnime(rawAnime, aliasLookup, multiVariantBaseKeys);
 
           if (cat === 'anime') {
             if (!anime) return;
-            const srcTag = rawAnime && rawAnime !== anime ? ` [原名:${rawAnime}]` : '';
+            const srcTag = rawAnime && rawAnime !== anime ? ` [合併:${rawAnime}]` : '';
             addScoreEntry(
               singleAnimeMap,
               anime.toLowerCase(),
@@ -2225,8 +2981,7 @@
         overallAnime: sortAndRank(Array.from(overallAnimeMap.values())),
         charRank: sortAndRank(Array.from(charMap.values())),
         songRank: sortAndRank(Array.from(songMap.values())),
-        animeRank: sortAndRank(Array.from(singleAnimeMap.values())),
-        observedAnimeList: Array.from(rawObservedSet)
+        animeRank: sortAndRank(Array.from(singleAnimeMap.values()))
       };
     }
 
@@ -2297,7 +3052,7 @@
       dashboard.classList.remove('hidden');
 
       const results = calculateAllScores();
-      renderMergePanel(results.observedAnimeList);
+      renderMergePanel();
       renderOverallAnimeBoard(results.overallAnime);
       renderSingleCategoryBoard('board-char', results.charRank, true);
       renderSingleCategoryBoard('board-song', results.songRank, true);
@@ -2419,7 +3174,7 @@
 
     /**
      * ============================================================================
-     * 11. 彈窗控制、HTML 自下載與工具函式
+     * 13. 彈窗控制、HTML 自下載與工具函式
      * ============================================================================
      */
     let confirmCallback = null;
@@ -2486,22 +3241,26 @@
 
     /**
      * ============================================================================
-     * 12. 應用程式啟動初始化
+     * 14. 應用程式啟動初始化
      * ============================================================================
      */
     window.addEventListener('DOMContentLoaded', () => {
       loadStateFromStorage();
-      syncYearCheckboxesUI();
+      populateYearSelectUI();
       rebuildActiveAnimeList();
       updateAnimeCountBadge();
+      renderDraftPoolPanel();
+      renderRightSeasonalPanel();
       switchTab(appState.currentTab || 'char');
 
-      (appState.selectedYears || []).forEach(year => {
-        const cached = appState.animeByYear?.[year];
-        if (!Array.isArray(cached) || cached.length === 0) {
-          fetchWikiYear(year, true);
+      const targetYear = appState.selectedYear;
+      if (targetYear) {
+        const cachedSeasons = appState.animeSeasonsByYear?.[targetYear];
+        if (!Array.isArray(cachedSeasons) || cachedSeasons.length === 0) {
+          fetchWikiYear(targetYear, true);
         }
-      });
+      }
     });
   </script>
-</body></html>
+</body>
+</html>
