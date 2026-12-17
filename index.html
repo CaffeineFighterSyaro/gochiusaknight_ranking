@@ -167,10 +167,10 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div class="flex items-center gap-2 text-amber-400 font-bold text-base">
-                <span>🔒 全部榜單已鎖定為唯讀模式（算分代碼）</span>
+                <span>🔒 榜單已鎖定（算分代碼）</span>
               </div>
               <p class="text-zinc-300 text-xs sm:text-sm mt-1">
-                下方名單已鎖定無法修改，產生的短代碼僅包含算分所需榜單內容（不含我的清單與編輯面板記錄），可直接貼到群組開獎。
+                請複製下方代碼貼到群組，等時間到一起丟進「開獎與總分統計」揭曉！
               </p>
             </div>
             <button onclick="unlockAllCategories()" class="bg-zinc-700 hover:bg-zinc-600 text-white text-xs sm:text-sm px-3.5 py-2 rounded-lg border border-zinc-500 whitespace-nowrap transition">
@@ -178,11 +178,11 @@
             </button>
           </div>
 
-          <!-- 算分短代碼輸出框 -->
+          <!-- 算分代碼輸出框 -->
           <div class="mt-4 bg-zinc-950 border border-zinc-700 rounded-lg p-3">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <span class="text-xs text-zinc-400 font-mono">
-                算分短代碼（<span id="includedCatsSummary" class="text-zinc-200"></span> · <span id="cipherLengthBadge" class="text-emerald-400">0 字元</span>）：
+                算分代碼（<span id="includedCatsSummary" class="text-zinc-200"></span> · <span id="cipherLengthBadge" class="text-emerald-400">0 字元</span>）：
               </span>
               <button onclick="copyCipherCode()" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs px-3 py-1 rounded transition">
                 📋 一鍵複製算分代碼
