@@ -160,15 +160,15 @@
           </div>
         </div>
 
-        <!-- 鎖定狀態提示橫幅（僅產生算分代碼，不含編輯面板記錄） -->
+        <!-- 鎖定狀態提示橫幅（僅產生計分代碼，不含編輯面板記錄） -->
         <div id="lockedOverlayBanner" class="hidden bg-zinc-900 text-white rounded-xl p-5 mb-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div class="flex items-center gap-2 text-amber-400 font-bold text-base">
-                <span>🔒 全部榜單已鎖定為唯讀模式（算分代碼）</span>
+                <span>🔒 全部榜單已鎖定為唯讀模式（計分代碼）</span>
               </div>
               <p class="text-zinc-300 text-xs sm:text-sm mt-1">
-                下方名單已鎖定無法修改，產生的短代碼僅包含算分所需榜單內容（不含我的清單與編輯面板記錄），可直接貼到群組開獎。
+                下方名單已鎖定無法修改，產生的短代碼僅包含計分所需榜單內容（不含我的清單與編輯面板記錄），可直接貼到群組開獎。
               </p>
             </div>
             <button onclick="unlockAllCategories()" class="bg-zinc-700 hover:bg-zinc-600 text-white text-xs sm:text-sm px-3.5 py-2 rounded-lg border border-zinc-500 whitespace-nowrap transition">
@@ -176,14 +176,14 @@
             </button>
           </div>
 
-          <!-- 算分短代碼輸出框 -->
+          <!-- 計分短代碼輸出框 -->
           <div class="mt-4 bg-zinc-950 border border-zinc-700 rounded-lg p-3">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <span class="text-xs text-zinc-400 font-mono">
-                算分短代碼（<span id="includedCatsSummary" class="text-zinc-200"></span> · <span id="cipherLengthBadge" class="text-emerald-400">0 字元</span>）：
+                計分短代碼（<span id="includedCatsSummary" class="text-zinc-200"></span> · <span id="cipherLengthBadge" class="text-emerald-400">0 字元</span>）：
               </span>
               <button onclick="copyCipherCode()" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs px-3 py-1 rounded transition">
-                📋 一鍵複製算分代碼
+                📋 一鍵複製計分代碼
               </button>
             </div>
             <textarea id="cipherCodeOutput" readonly rows="2" class="w-full bg-transparent text-emerald-400 font-mono text-xs focus:outline-none resize-none select-all break-all"></textarea>
@@ -220,7 +220,7 @@
           </div>
 
           <button id="btnLockAndGenerate" onclick="lockAndGenerateAllCode()" class="bg-zinc-900 hover:bg-zinc-800 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm transition flex items-center gap-1.5">
-            🔒 鎖定全部榜單並產生算分代碼
+            🔒 鎖定全部榜單並產生計分代碼
           </button>
         </div>
 
@@ -276,9 +276,9 @@
       
       <!-- 1. 開獎時間控制與代碼匯入區 -->
       <div class="bg-white border border-zinc-300 rounded-xl shadow-sm p-4 sm:p-6">
-        <h2 class="text-lg font-bold text-zinc-900 mb-1">🎉 群組開獎與自動算分台</h2>
+        <h2 class="text-lg font-bold text-zinc-900 mb-1">🎉 群組開獎與自動計分台</h2>
         <p class="text-xs sm:text-sm text-zinc-500 mb-4">
-          把群組裡大家貼的算分代碼（<code class="bg-zinc-100 px-1 rounded">ANIMERANK::...</code>）全部貼進下方，系統會一次解開該玩家的角色、歌曲與作品榜並完成加總。
+          把群組裡大家貼的計分代碼（<code class="bg-zinc-100 px-1 rounded">ANIMERANK::...</code>）全部貼進下方，系統會一次解開該玩家的角色、歌曲與作品榜並完成加總。
         </p>
 
         <!-- 公開時間設定列 -->
@@ -297,12 +297,12 @@
 
         <!-- 批次貼上代碼輸入區 -->
         <div class="space-y-2">
-          <label for="batchCodeInput" class="block text-sm font-bold text-zinc-800">貼入大家的算分代碼（支援一次貼入多人的代碼）：</label>
-          <textarea id="batchCodeInput" rows="4" placeholder="請將群組裡大家複製的 ANIMERANK:: 開頭算分代碼貼在這裡..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-3 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
+          <label for="batchCodeInput" class="block text-sm font-bold text-zinc-800">貼入大家的計分代碼（支援一次貼入多人的代碼）：</label>
+          <textarea id="batchCodeInput" rows="4" placeholder="請將群組裡大家複製的 ANIMERANK:: 開頭計分代碼貼在這裡..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-3 font-mono text-xs focus:bg-white focus:outline-none focus:border-zinc-600"></textarea>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="importBatchCodes()" class="bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold px-4 py-2 rounded-lg transition">
-                📥 匯入並計算分數
+                📥 匯入並計計分數
               </button>
               <button onclick="importMyOwnLockedCodes()" class="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-300 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition">
                 + 自動帶入我本機已鎖定的榜單
@@ -331,7 +331,7 @@
         <div class="text-4xl mb-3">⏳</div>
         <h3 class="text-xl font-bold text-amber-400">尚未到達設定的公開時間</h3>
         <p id="countdownText" class="text-zinc-300 text-sm mt-2">距離開獎還有：計算中...</p>
-        <p class="text-zinc-400 text-xs mt-1">所有已匯入的選票都已安全保存，時間一到畫面將自動解鎖並顯示完整算分結果！</p>
+        <p class="text-zinc-400 text-xs mt-1">所有已匯入的選票都已安全保存，時間一到畫面將自動解鎖並顯示完整計分結果！</p>
         <button onclick="forceRevealNow()" class="mt-5 bg-zinc-700 hover:bg-zinc-600 text-zinc-200 text-xs px-3.5 py-2 rounded border border-zinc-500 transition">
           主持人提前強制公開
         </button>
@@ -808,7 +808,7 @@
     }
 
     /**
-     * 開獎算分時解析作品名稱：
+     * 開獎計分時解析作品名稱：
      * - 優先套用自訂歸類規則
      * - 若所有選票（與目前作品庫）中該作只有單一季別（如全員都寫「地獄樂（第2期）」），保留該季別不刪掉
      * - 若選票中出現多個不同季度／上下半寫法（如有人填「第2期上半」、有人填「第2期下半」），則自動合併
@@ -2133,7 +2133,7 @@
 
     /**
      * ============================================================================
-     * 10. 「算分代碼 (ANIMERANK::)」與「面板記錄代碼 (ANIMERANK_SAVE::)」分離編解碼
+     * 10. 「計分代碼 (ANIMERANK::)」與「面板記錄代碼 (ANIMERANK_SAVE::)」分離編解碼
      * ============================================================================
      */
     const CIPHER_PREFIX = 'ANIMERANK::';
@@ -2315,7 +2315,7 @@
     async function decodeAnyCipherToBallots(token) {
       const trimmed = (token || '').trim();
       if (!trimmed.startsWith(CIPHER_PREFIX)) {
-        throw new Error('算分代碼必須以 ANIMERANK:: 開頭');
+        throw new Error('計分代碼必須以 ANIMERANK:: 開頭');
       }
       const body = trimmed.slice(CIPHER_PREFIX.length);
       if (!body) throw new Error('代碼內容為空');
@@ -2328,7 +2328,7 @@
         const arr = JSON.parse(jsonStr);
 
         if (!Array.isArray(arr) || (arr[0] !== 2 && arr[0] !== 3) || typeof arr[2] !== 'object') {
-          throw new Error('無效的算分代碼結構');
+          throw new Error('無效的計分代碼結構');
         }
 
         const version = arr[0];
@@ -2351,7 +2351,7 @@
         });
 
         if (result.length === 0) {
-          throw new Error('算分代碼中沒有任何有效的榜單資料');
+          throw new Error('計分代碼中沒有任何有效的榜單資料');
         }
         return result;
       }
@@ -2478,7 +2478,7 @@
     async function lockAndGenerateAllCode() {
       const voter = (appState.voterName || '').trim();
       if (!voter) {
-        showToast('⚠️ 請先在右上角輸入「你的暱稱」，再鎖定產生算分代碼！');
+        showToast('⚠️ 請先在右上角輸入「你的暱稱」，再鎖定產生計分代碼！');
         document.getElementById('voterName').focus();
         return;
       }
@@ -2495,7 +2495,7 @@
 
       const code = document.getElementById('cipherCodeOutput').value;
       copyTextToClipboard(code);
-      showToast(`🔒 已鎖定（${filledCats.map(c => CATEGORY_META[c].shortName).join('、')}）並複製算分代碼（共 ${code.length} 字元）！`);
+      showToast(`🔒 已鎖定（${filledCats.map(c => CATEGORY_META[c].shortName).join('、')}）並複製計分代碼（共 ${code.length} 字元）！`);
     }
 
     function unlockAllCategories() {
@@ -2515,12 +2515,12 @@
       const code = document.getElementById('cipherCodeOutput').value;
       if (!code) return;
       copyTextToClipboard(code);
-      showToast('📋 已複製算分代碼！');
+      showToast('📋 已複製計分代碼！');
     }
 
     /**
      * ============================================================================
-     * 11. 開獎倒數控制與算分代碼批次匯入
+     * 11. 開獎倒數控制與計分代碼批次匯入
      * ============================================================================
      */
     let countdownTimerId = null;
@@ -2565,7 +2565,7 @@
       const matches = extractAllCodeTokens(raw);
 
       if (matches.length === 0) {
-        showToast('⚠️ 找不到有效的算分代碼（需包含 ANIMERANK:: 開頭字串）');
+        showToast('⚠️ 找不到有效的計分代碼（需包含 ANIMERANK:: 開頭字串）');
         return;
       }
 
@@ -2583,7 +2583,7 @@
           });
           codeSuccessCount++;
         } catch (e) {
-          console.warn('算分代碼解析失敗:', e);
+          console.warn('計分代碼解析失敗:', e);
           failCount++;
         }
       }
@@ -2593,9 +2593,9 @@
       renderRevealDashboard();
 
       if (failCount > 0) {
-        showToast(`📥 成功匯入 ${codeSuccessCount} 組算分代碼（共 ${ballotSuccessCount} 份子榜單，${failCount} 組格式錯誤略過）`);
+        showToast(`📥 成功匯入 ${codeSuccessCount} 組計分代碼（共 ${ballotSuccessCount} 份子榜單，${failCount} 組格式錯誤略過）`);
       } else {
-        showToast(`📥 成功匯入 ${codeSuccessCount} 組算分代碼（解出 ${ballotSuccessCount} 份子榜單）並完成算分！`);
+        showToast(`📥 成功匯入 ${codeSuccessCount} 組計分代碼（解出 ${ballotSuccessCount} 份子榜單）並完成計分！`);
       }
     }
 
@@ -2639,7 +2639,7 @@
 
     /**
      * ============================================================================
-     * 12. 開獎後人工同作歸類管理 & 核心算分引擎
+     * 12. 開獎後人工同作歸類管理 & 核心計分引擎
      * ============================================================================
      */
     function addMergeRule() {
@@ -2694,7 +2694,7 @@
       targetInput.value = '';
       aliasesInput.value = '';
       renderRevealDashboard();
-      showToast(`🔗 已將「${filteredAliases.join('、')}」歸類至「${canonical}」並重新算分！`);
+      showToast(`🔗 已將「${filteredAliases.join('、')}」歸類至「${canonical}」並重新計分！`);
     }
 
     function removeMergeRule(ruleId) {
