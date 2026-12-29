@@ -4,9 +4,19 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>兔兔盃作品人氣大賞工具</title>
+
+<script>
+  document.documentElement.classList.add('fonts-loading');
+  window.__showPage = function () { document.documentElement.classList.remove('fonts-loading'); };
+  setTimeout(window.__showPage, 3000);
+</script>
+<style>html.fonts-loading body { visibility: hidden; }</style>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <!-- 載入 Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
+
   tailwind.config = {
     theme: { extend: {
       colors: {
@@ -27,7 +37,7 @@
   };
 </script>
 <!-- 載入 Google Fonts (Inter & Noto Sans TC & Huninn) -->
-<link href="https://fonts.googleapis.com/css2?family=Huninn&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=block" rel="stylesheet"/>
 <style>
     :root {
       --ink: #18181b;
@@ -99,6 +109,32 @@
     }
     .drag-handle { touch-action: none; }
 
+    /* 角色／歌曲名稱欄：同一個框內最多三格，外框大小不變 */
+    .namebox { display: flex; align-items: stretch; height: 34px; min-width: 0; overflow: hidden;
+      background: #fff; border: 1px solid #d4d4d8; border-radius: 0.5rem; }
+    .namebox:focus-within { border-color: #3f3f46; box-shadow: 0 0 0 3px rgba(24, 24, 27, .12); }
+    .namebox.is-locked { background: #f4f4f5; }
+    .name-seg { display: flex; align-items: center; flex: 1 1 0%; min-width: 0; transition: flex-grow .15s ease; }
+    .name-seg + .name-seg { border-left: 1px solid #d4d4d8; }
+    /* 正在打字的那一格自動放寬 */
+    .namebox .name-seg:has(input:focus) { flex-grow: 2.6; }
+    .namebox input { width: 100%; min-width: 0; height: 100%; border: 0; background: transparent;
+      padding: 0 .5rem; font-size: .875rem; line-height: 1.25rem; outline: none; box-shadow: none; text-overflow: ellipsis; }
+    .namebox input:focus { box-shadow: none; }
+    .namebox input:disabled { color: #3f3f46; cursor: not-allowed; }
+    .namebox select { -webkit-appearance: none; appearance: none; flex: none; width: 30px; height: 22px; margin-right: 3px;
+      padding: 0; text-align: center; text-align-last: center; font-size: 10px; font-weight: 700; cursor: pointer;
+      color: #a1a1aa; background: #fafafa; border: 1px solid #e4e4e7; border-radius: 4px; outline: none; }
+    .namebox select.has-type { color: #92400e; background: #fef3c7; border-color: #fcd34d; }
+    .namebox select:disabled { cursor: not-allowed; }
+    /* 兩格以上時縮小間距，留更多空間給名稱 */
+    .namebox.is-multi input { padding: 0 .25rem 0 .375rem; font-size: .8125rem; }
+    .namebox.is-multi select { width: 23px; margin-right: 2px; font-size: 9px; letter-spacing: -.02em; }
+    .name-btns { display: flex; flex-direction: column; flex: none; width: 16px; border-left: 1px solid #d4d4d8; }
+    .name-btns button { flex: 1; font-size: 13px; line-height: 1; color: #52525b; background: #fafafa; }
+    .name-btns button:hover { background: #e4e4e7; color: #18181b; }
+    .name-btns button + button { border-top: 1px solid #d4d4d8; }
+
     #toastBanner {
       border-radius: 0.5rem;
       padding: .65rem 1.1rem;
@@ -136,7 +172,7 @@
 <button class="text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-medium shadow-sm transition flex items-center gap-1" onclick="downloadSelfHTML()">
           下載 index.html
         </button>
---> 
+-->
 </div>
 </div>
 <!-- 維基百科作品庫載入列（動態年份下拉選單） -->
@@ -187,7 +223,7 @@
 <div class="flex items-center justify-between pb-3 mb-3 border-b border-zinc-200">
 <div>
 <h3 class="text-sm sm:text-base font-bold text-zinc-900 flex items-center gap-1.5">
-<span>📝 我的清單</span>
+<span>我的清單</span>
 <span class="text-xs font-medium bg-zinc-100 border border-zinc-300 text-zinc-700 px-2 py-0.5 rounded-full" id="draftPoolCountBadge">0 部</span>
 </h3>
 </div>
@@ -312,7 +348,7 @@
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="flex flex-wrap items-center gap-2">
 <button class="bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold px-4 py-2 rounded-lg transition" onclick="importBatchCodes()">
-                📥 匯入並計算分數
+                匯入並計算分數
               </button>
 <button class="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-300 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition" onclick="importMyOwnLockedCodes()">
                 + 自動帶入我本機已鎖定的榜單
@@ -326,7 +362,7 @@
 <!-- 已收錄選票狀態列表 -->
 <div class="mt-5 pt-4 border-t border-zinc-200">
 <div class="flex items-center justify-between mb-2">
-<h3 class="text-sm font-bold text-zinc-800">📋 已收錄名單（<span id="ballotCount">0</span> 份子榜單）</h3>
+<h3 class="text-sm font-bold text-zinc-800">已收錄名單（<span id="ballotCount">0</span> 份子榜單）</h3>
 <span class="text-xs text-zinc-500">同一人同一類別重複匯入會自動覆蓋更新</span>
 </div>
 <div class="flex flex-wrap gap-2 text-xs" id="importedBallotsList"><span class="text-zinc-400">尚未匯入任何代碼...</span></div>
@@ -347,7 +383,7 @@
 <div class="bg-white border border-zinc-200 rounded-xl shadow-sm p-4 sm:p-5 space-y-4">
 <div class="flex flex-wrap items-start justify-between gap-2">
 <div>
-<h3 class="text-base font-bold text-zinc-900">🔗 作品名稱歸類合併</h3>
+<h3 class="text-base font-bold text-zinc-900">作品名稱歸類合併</h3>
 <p class="text-xs text-zinc-500 mt-0.5">
                 若選票中同時存在同一部作品的不同季度／上下半會自動合併；若某部作品只有單一季則保留原季別。遇到簡稱或暱稱（如 <code class="bg-zinc-100 px-1 rounded">點兔</code> = <code class="bg-zinc-100 px-1 rounded">請問您今天要來點兔子嗎？</code>）可在此建立歸類規則。開獎後仍可修正，系統會立刻重新加總分數。
               </p>
@@ -379,7 +415,7 @@
 <!-- 匯出總結果按鈕列 -->
 <div class="bg-white border border-zinc-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
 <div>
-<h3 class="font-bold text-zinc-900 text-base">📊 統計總表與明細</h3>
+<h3 class="font-bold text-zinc-900 text-base">統計總表與明細</h3>
 <p class="text-xs text-zinc-500">配分規則：第1名 11分 ~ 第10名 2分，特別獎 1分；同分並列同排名（例：3人並列第11名，下一位為第14名）。作品綜合總分 ＝ 作品榜 ＋ 角色榜 ＋ 歌曲榜。</p>
 </div>
 <button class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg shadow-sm transition" onclick="exportAllResultsNotepad()">
@@ -389,7 +425,7 @@
 <!-- 核心榜單：年度作品綜合總分榜 -->
 <div class="bg-white border-2 border-zinc-900 rounded-xl shadow-sm overflow-hidden">
 <div class="bg-zinc-900 text-white px-4 py-3 flex items-center justify-between">
-<h3 class="font-bold text-base sm:text-lg">🏆 年度作品綜合總分榜（作品 ＋ 角色 ＋ 歌曲 加總）</h3>
+<h3 class="font-bold text-base sm:text-lg">年度作品綜合總分榜（作品 ＋ 角色 ＋ 歌曲 加總）</h3>
 <span class="text-xs bg-amber-400 text-zinc-950 font-bold px-2 py-0.5 rounded">最終大獎</span>
 </div>
 <div class="p-4 divide-y divide-zinc-200" id="board-overall"></div>
@@ -497,13 +533,13 @@
         title: 'Day 1：年度角色排名',
         shortName: '角色榜',
         tinyName: '角色',
-        desc: '輸入角色名稱，並從下拉選單搜尋選擇作品。按住左側「⋮⋮」可拖曳交換排名。'
+        desc: '輸入角色名稱（按 ＋ 最多 3 位），並從下拉選單搜尋選擇作品。按住左側「⋮⋮」可拖曳交換排名。'
       },
       song: {
         title: 'Day 2：年度歌曲排名',
         shortName: '歌曲榜',
         tinyName: '歌曲',
-        desc: '輸入歌曲名稱，並從下拉選單搜尋選擇作品。按住左側「⋮⋮」可拖曳交換排名。'
+        desc: '輸入歌曲名稱（按 ＋ 最多 3 首）、選擇 OP／ED／OST，再搜尋選擇作品。按住左側「⋮⋮」可拖曳交換排名。'
       },
       anime: {
         title: 'Day 3：年度作品排名',
@@ -671,6 +707,17 @@
       _saveTimer = setTimeout(flushSaveState, 400);
     }
     window.addEventListener('pagehide', flushSaveState);
+
+    // 關閉或重新整理頁面前提醒（有填寫內容或已匯入選票時才跳出）
+    window.addEventListener('beforeunload', (e) => {
+      flushSaveState();
+      const hasContent =
+        ALL_CATEGORIES.some(cat => draftHasAnyEntry(appState.drafts[cat])) ||
+        Object.keys(appState.importedBallots || {}).length > 0;
+      if (!hasContent) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') flushSaveState();
     });
@@ -1713,18 +1760,15 @@
         const rankObj = draft.ranks[rankIdx];
         const specObj = draft.specials[specIdx];
 
-        const prevRankName = rankObj.name || '';
-        const prevRankAnime = rankObj.anime || '';
+        const pick = o => ({
+          name: o.name || '',
+          type: o.type || '',
+          more: o.more || [],
+          anime: o.anime || ''
+        });
 
-        draft.ranks[rankIdx] = {
-          name: specObj.name || '',
-          anime: specObj.anime || ''
-        };
-        draft.specials[specIdx] = {
-          award: specObj.award || '',
-          name: prevRankName,
-          anime: prevRankAnime
-        };
+        draft.ranks[rankIdx] = pick(specObj);
+        draft.specials[specIdx] = { award: specObj.award || '', ...pick(rankObj) };
       }
 
       saveStateToStorage();
@@ -1943,25 +1987,12 @@
             </div>
           `;
         } else {
-          const namePlaceholder = isLocked
-            ? '（未填寫）'
-            : (cat === 'char' ? '輸入角色名稱...' : '輸入歌曲名稱...');
-          const inputClass = isLocked
-            ? 'w-full bg-zinc-100 text-zinc-700 cursor-not-allowed border border-zinc-300 rounded-lg px-3 py-1.5 text-sm'
-            : 'w-full bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700';
-
           fieldsHTML = `
-            <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input
-                type="text"
-                value="${escapeHtml(item.name || '')}"
-                placeholder="${namePlaceholder}"
-                ${isLocked ? 'disabled' : `oninput="updateRankField('${cat}', ${idx}, 'name', this.value)"`}
-                class="${inputClass}"
-              />
+            <div class="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2">
+              ${nameBoxHTML(cat, 'rank', idx, isLocked)}
               ${createSearchableAnimeSelectHTML(
                 item.anime,
-                isLocked ? '（未填寫）' : '選擇或搜尋所屬作品...',
+                isLocked ? '（未填寫）' : '搜尋所屬作品...',
                 `updateRankField('${cat}', ${idx}, 'anime', this.value)`,
                 isLocked
               )}
@@ -2072,13 +2103,6 @@
             `;
           }
 
-          const itemPh = isLocked
-            ? '（未填寫）'
-            : (cat === 'char' ? '輸入角色名稱...' : '輸入歌曲名稱...');
-          const itemInputClass = isLocked
-            ? 'sm:w-36 bg-zinc-100 text-zinc-700 cursor-not-allowed border border-zinc-300 rounded-lg px-3 py-1.5 text-sm'
-            : 'sm:w-36 bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-zinc-700';
-
           return `
             <div
               ${dragAttrs}
@@ -2091,20 +2115,16 @@
                   value="${escapeHtml(sp.award || '')}"
                   placeholder="${isLocked ? '特別獎' : '自訂獎項名稱'}"
                   ${isLocked ? 'disabled' : `oninput="updateSpecialField('${cat}', ${sIdx}, 'award', this.value)"`}
-                  class="${awardInputClass}"
+                  class="${awardInputClass.replace('sm:w-36', 'sm:w-24')}"
                 />
               </div>
-              <input
-                type="text"
-                value="${escapeHtml(sp.name || '')}"
-                placeholder="${itemPh}"
-                ${isLocked ? 'disabled' : `oninput="updateSpecialField('${cat}', ${sIdx}, 'name', this.value)"`}
-                class="${itemInputClass}"
-              />
-              <div class="flex-1">
+              <div class="sm:w-56 min-w-0 sm:shrink-0">
+                ${nameBoxHTML(cat, 'special', sIdx, isLocked)}
+              </div>
+              <div class="flex-1 min-w-0">
                 ${createSearchableAnimeSelectHTML(
                   sp.anime,
-                  isLocked ? '（未填寫）' : '選擇或搜尋所屬作品...',
+                  isLocked ? '（未填寫）' : '搜尋所屬作品...',
                   `updateSpecialField('${cat}', ${sIdx}, 'anime', this.value)`,
                   isLocked
                 )}
@@ -2113,6 +2133,122 @@
             </div>
           `;
         }).join('');
+      }
+    }
+
+    /**
+     * 角色／歌曲名稱欄（每個名次最多 3 個名稱；歌曲可標記 OP / ED / OST）
+     * 資料格式：{ name, type, more: [{ name, type }], anime }
+     */
+    const MAX_NAMES = 3;
+    const SONG_TYPES = ['OP', 'ED', 'OST'];
+
+    function getEntries(item) {
+      return [
+        { name: item?.name || '', type: item?.type || '' },
+        ...(Array.isArray(item?.more) ? item.more : [])
+      ].slice(0, MAX_NAMES);
+    }
+
+    function setEntries(item, entries) {
+      item.name = entries[0]?.name || '';
+      item.type = entries[0]?.type || '';
+      item.more = entries.slice(1);
+    }
+
+    // 只保留有填名稱的格子
+    function cleanEntries(item) {
+      return getEntries(item)
+        .map(e => ({ name: normalizeText(e.name), type: SONG_TYPES.includes(e.type) ? e.type : '' }))
+        .filter(e => e.name);
+    }
+
+    function getDraftRow(cat, kind, index) {
+      const draft = appState.drafts[cat];
+      return kind === 'rank' ? draft?.ranks[index] : draft?.specials[index];
+    }
+
+    function nameBoxHTML(cat, kind, index, locked) {
+      const entries = getEntries(getDraftRow(cat, kind, index));
+      const label = cat === 'char' ? '角色' : '歌曲';
+      const args = `'${cat}', '${kind}', ${index}`;
+
+      const segments = entries.map((e, slot) => {
+        const placeholder = locked
+          ? '（未填寫）'
+          : (entries.length === 1 ? `輸入${label}名稱...` : `${label}${slot + 1}`);
+        const typeSelect = cat !== 'song' ? '' : `
+          <select aria-label="歌曲類型" title="選擇 OP / ED / OST" class="${e.type ? 'has-type' : ''}" ${locked ? 'disabled' : `onchange="updateNameSlot(${args}, ${slot}, 'type', this.value); this.classList.toggle('has-type', !!this.value)"`}>
+            <option value="">${e.type ? '無' : (entries.length > 1 ? '類' : '類型')}</option>
+            ${SONG_TYPES.map(t => `<option value="${t}" ${e.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+          </select>`;
+        return `
+          <div class="name-seg">
+            <input type="text" data-slot="${slot}" value="${escapeHtml(e.name)}" title="${escapeHtml(e.name)}" placeholder="${placeholder}"
+              ${locked ? 'disabled' : `oninput="updateNameSlot(${args}, ${slot}, 'name', this.value); this.title = this.value" onkeydown="handleNameKey(event, ${args}, ${slot})"`} />
+            ${typeSelect}
+          </div>`;
+      }).join('');
+
+      const buttons = locked ? '' : `
+        <div class="name-btns">
+          ${entries.length < MAX_NAMES ? `<button type="button" title="增加一個${label}" aria-label="增加一個${label}" onclick="addNameSlot(${args})">＋</button>` : ''}
+          ${entries.length > 1 ? `<button type="button" title="減少一格" aria-label="減少一格" onclick="removeNameSlot(${args})">－</button>` : ''}
+        </div>`;
+
+      return `<div class="namebox ${locked ? 'is-locked' : ''} ${entries.length > 1 ? 'is-multi' : ''}" data-namebox="${kind}-${index}">${segments}${buttons}</div>`;
+    }
+
+    // 只重畫這一個欄位，再把游標放到指定格子
+    function refreshNameBox(cat, kind, index, focusSlot) {
+      const box = document.querySelector(`[data-namebox="${kind}-${index}"]`);
+      if (!box) return;
+      box.outerHTML = nameBoxHTML(cat, kind, index, false);
+      document.querySelector(`[data-namebox="${kind}-${index}"] input[data-slot="${focusSlot}"]`)?.focus();
+    }
+
+    function updateNameSlot(cat, kind, index, slot, field, value) {
+      if (appState.isAllLocked) return;
+      const item = getDraftRow(cat, kind, index);
+      if (!item) return;
+      const entries = getEntries(item);
+      if (!entries[slot]) return;
+      entries[slot][field] = value;
+      setEntries(item, entries);
+      saveStateToStorage();
+    }
+
+    function addNameSlot(cat, kind, index) {
+      if (appState.isAllLocked) return;
+      const item = getDraftRow(cat, kind, index);
+      const entries = getEntries(item);
+      if (entries.length >= MAX_NAMES) return;
+      entries.push({ name: '', type: '' });
+      setEntries(item, entries);
+      saveStateToStorage();
+      refreshNameBox(cat, kind, index, entries.length - 1);
+    }
+
+    // 未指定格子時：優先拿掉空白格，沒有空白格就拿掉最後一格
+    function removeNameSlot(cat, kind, index, slot) {
+      if (appState.isAllLocked) return;
+      const item = getDraftRow(cat, kind, index);
+      const entries = getEntries(item);
+      if (entries.length <= 1) return;
+      if (slot === undefined) {
+        const emptySlot = entries.findIndex(e => !e.name.trim());
+        slot = emptySlot >= 0 ? emptySlot : entries.length - 1;
+      }
+      entries.splice(slot, 1);
+      setEntries(item, entries);
+      saveStateToStorage();
+      refreshNameBox(cat, kind, index, Math.max(0, slot - 1));
+    }
+
+    function handleNameKey(event, cat, kind, index, slot) {
+      if (event.key === 'Backspace' && slot > 0 && !event.target.value && !event.isComposing) {
+        event.preventDefault();
+        removeNameSlot(cat, kind, index, slot);
       }
     }
 
@@ -2185,6 +2321,20 @@
      * 9. 記事本純文字格式化與剪貼簿工具
      * ============================================================================
      */
+    // 名稱：智乃/心愛/理世；括號內：作品名 + OP/ED/OST
+    function formatBallotNames(cat, item) {
+      const entries = cleanEntries(item);
+      return {
+        names: entries.map(e => e.name).join('/'),
+        types: cat === 'song' ? entries.map(e => e.type).filter(Boolean).join('/') : ''
+      };
+    }
+
+    function formatNamesForText(cat, item) {
+      const { names, types } = formatBallotNames(cat, item);
+      return { names, source: [(item.anime || '').trim(), types].filter(Boolean).join(' ') };
+    }
+
     function formatBallotAsNotepad(cat, voter, draft) {
       const meta = CATEGORY_META[cat];
       const lines = [];
@@ -2196,15 +2346,8 @@
           const a = (item.anime || '').trim();
           lines.push(`${num}.${a}`);
         } else {
-          const n = (item.name || '').trim();
-          const a = (item.anime || '').trim();
-          if (n && a) {
-            lines.push(`${num}.${n}（${a}）`);
-          } else if (n || a) {
-            lines.push(`${num}.${n}${a ? `（${a}）` : ''}`);
-          } else {
-            lines.push(`${num}.`);
-          }
+          const { names, source } = formatNamesForText(cat, item);
+          lines.push(`${num}.${names}${source ? `（${source}）` : ''}`);
         }
       });
 
@@ -2217,9 +2360,9 @@
           if (cat === 'anime') {
             if (a) lines.push(`${award}: ${a}`);
           } else {
-            const n = (sp.name || '').trim();
-            if (n || a) {
-              lines.push(`${award}: ${n}${a ? `(${a})` : ''}`);
+            const { names, source } = formatNamesForText(cat, sp);
+            if (names || a) {
+              lines.push(`${award}: ${names}${source ? `(${source})` : ''}`);
             }
           }
         });
@@ -2265,8 +2408,8 @@
     function draftHasAnyEntry(draft) {
       if (!draft) return false;
       return (
-        (draft.ranks || []).some(r => (r.name || '').trim() || (r.anime || '').trim()) ||
-        (draft.specials || []).some(s => (s.name || '').trim() || (s.anime || '').trim())
+        (draft.ranks || []).some(r => cleanEntries(r).length || (r.anime || '').trim()) ||
+        (draft.specials || []).some(s => cleanEntries(s).length || (s.anime || '').trim())
       );
     }
 
@@ -2345,9 +2488,26 @@
       return JSON.parse(jsonStr);
     }
 
+    // 只有一個名稱且沒選類型時沿用舊格式（字串），否則存成 [[名稱, 類型], ...]
+    function packNames(cat, item) {
+      const entries = cleanEntries(item);
+      const hasType = cat === 'song' && entries.some(e => e.type);
+      if (entries.length <= 1 && !hasType) return entries[0]?.name || '';
+      return entries.map(e => (cat === 'song' && e.type ? [e.name, e.type] : [e.name]));
+    }
+
+    function unpackNames(raw) {
+      const entries = Array.isArray(raw)
+        ? raw.slice(0, MAX_NAMES).map(e => ({ name: String(e?.[0] || ''), type: String(e?.[1] || '') }))
+        : [{ name: String(raw || ''), type: '' }];
+      const item = {};
+      setEntries(item, entries);
+      return item;
+    }
+
     function packCategoryCompact(cat, draft) {
       const packedRanks = (draft.ranks || []).map(r => {
-        const n = (r.name || '').trim();
+        const n = packNames(cat, r);
         const a = (r.anime || '').trim();
         if (cat === 'anime') return a;
         if (!n && !a) return '';
@@ -2366,7 +2526,7 @@
         .map(s => {
           const awRaw = (s.award || '').trim();
           const aw = awRaw === '特別獎' ? '' : awRaw;
-          const n = (s.name || '').trim();
+          const n = packNames(cat, s);
           const a = (s.anime || '').trim();
           if (cat === 'anime') {
             if (!a) return null;
@@ -2392,7 +2552,7 @@
           return { name: '', anime: typeof item === 'string' ? item : String(item[1] || item[0] || '') };
         }
         if (Array.isArray(item)) {
-          return { name: String(item[0] || ''), anime: String(item[1] || '') };
+          return { ...unpackNames(item[0]), anime: String(item[1] || '') };
         }
         return { name: String(item), anime: '' };
       });
@@ -2411,7 +2571,7 @@
         if (Array.isArray(sp)) {
           return {
             award: (sp[0] || '').trim() || '特別獎',
-            name: String(sp[1] || ''),
+            ...unpackNames(sp[1]),
             anime: String(sp[2] || '')
           };
         }
@@ -2943,6 +3103,16 @@
         return overallAnimeMap.get(key);
       }
 
+      // 角色榜、歌曲榜以「作品」為一筆加總；角色名／歌名列在下方的投票明細
+      function addNameScores(targetMap, cat, item, anime, pts, voterStr) {
+        const { names, types } = formatBallotNames(cat, item);
+        const key = anime ? anime.toLowerCase() : `||${names.toLowerCase()}`;
+        const inner = [names, types].filter(Boolean).join(' ');
+        const detail = inner ? `${voterStr}(${inner})` : voterStr;
+        addScoreEntry(targetMap, key, anime || '未填作品', '', pts, detail);
+        return detail;
+      }
+
       function addScoreEntry(targetMap, key, label, subLabel, pts, detailStr) {
         if (!targetMap.has(key)) {
           targetMap.set(key, {
@@ -2965,7 +3135,7 @@
           if (idx >= RANK_POINTS.length) return;
           const pts = RANK_POINTS[idx];
           const rankNum = idx + 1;
-          const name = normalizeText(item.name);
+          const name = cleanEntries(item).length > 0;
           const rawAnime = normalizeText(item.anime);
           const anime = resolveCanonicalAnime(rawAnime, aliasLookup, multiVariantBaseKeys);
 
@@ -2978,52 +3148,34 @@
               anime,
               '',
               pts,
-              `${voter} 第${rankNum}名 (+${pts})${srcTag}`
+              `${voter}:第${rankNum}名${srcTag}`
             );
             const oa = ensureOverallAnime(anime);
             if (oa) {
               oa.total += pts;
               oa.animePts += pts;
-              oa.details.push(`[作品] ${voter} 第${rankNum}名 (+${pts})${srcTag}`);
+              oa.details.push(`[作品] ${voter}:第${rankNum}名${srcTag}`);
             }
           } else if (cat === 'char') {
             if (!name && !anime) return;
-            const displayLabel = name || '(未填角色名)';
-            const key = `${displayLabel.toLowerCase()}||${anime.toLowerCase()}`;
-            addScoreEntry(
-              charMap,
-              key,
-              displayLabel,
-              anime,
-              pts,
-              `${voter} 第${rankNum}名 (+${pts})`
-            );
+            const detail = addNameScores(charMap, 'char', item, anime, pts, `${voter}:第${rankNum}名`);
             if (anime) {
               const oa = ensureOverallAnime(anime);
               if (oa) {
                 oa.total += pts;
                 oa.charPts += pts;
-                oa.details.push(`[角色:${displayLabel}] ${voter} 第${rankNum}名 (+${pts})`);
+                oa.details.push(`[角色] ${detail}`);
               }
             }
           } else if (cat === 'song') {
             if (!name && !anime) return;
-            const displayLabel = name || '(未填歌曲名)';
-            const key = `${displayLabel.toLowerCase()}||${anime.toLowerCase()}`;
-            addScoreEntry(
-              songMap,
-              key,
-              displayLabel,
-              anime,
-              pts,
-              `${voter} 第${rankNum}名 (+${pts})`
-            );
+            const detail = addNameScores(songMap, 'song', item, anime, pts, `${voter}:第${rankNum}名`);
             if (anime) {
               const oa = ensureOverallAnime(anime);
               if (oa) {
                 oa.total += pts;
                 oa.songPts += pts;
-                oa.details.push(`[歌曲:${displayLabel}] ${voter} 第${rankNum}名 (+${pts})`);
+                oa.details.push(`[歌曲] ${detail}`);
               }
             }
           }
@@ -3031,8 +3183,7 @@
 
         (ballot.specials || []).forEach(sp => {
           const pts = SPECIAL_POINT;
-          const award = normalizeText(sp.award) || '特別獎';
-          const name = normalizeText(sp.name);
+          const name = cleanEntries(sp).length > 0;
           const rawAnime = normalizeText(sp.anime);
           const anime = resolveCanonicalAnime(rawAnime, aliasLookup, multiVariantBaseKeys);
 
@@ -3045,52 +3196,34 @@
               anime,
               '',
               pts,
-              `${voter} ${award} (+${pts})${srcTag}`
+              `${voter}:特別獎${srcTag}`
             );
             const oa = ensureOverallAnime(anime);
             if (oa) {
               oa.total += pts;
               oa.animePts += pts;
-              oa.details.push(`[作品-${award}] ${voter} (+${pts})${srcTag}`);
+              oa.details.push(`[作品] ${voter}:特別獎${srcTag}`);
             }
           } else if (cat === 'char') {
             if (!name && !anime) return;
-            const displayLabel = name || '(未填角色名)';
-            const key = `${displayLabel.toLowerCase()}||${anime.toLowerCase()}`;
-            addScoreEntry(
-              charMap,
-              key,
-              displayLabel,
-              anime,
-              pts,
-              `${voter} ${award} (+${pts})`
-            );
+            const detail = addNameScores(charMap, 'char', sp, anime, pts, `${voter}:特別獎`);
             if (anime) {
               const oa = ensureOverallAnime(anime);
               if (oa) {
                 oa.total += pts;
                 oa.charPts += pts;
-                oa.details.push(`[角色-${award}:${displayLabel}] ${voter} (+${pts})`);
+                oa.details.push(`[角色] ${detail}`);
               }
             }
           } else if (cat === 'song') {
             if (!name && !anime) return;
-            const displayLabel = name || '(未填歌曲名)';
-            const key = `${displayLabel.toLowerCase()}||${anime.toLowerCase()}`;
-            addScoreEntry(
-              songMap,
-              key,
-              displayLabel,
-              anime,
-              pts,
-              `${voter} ${award} (+${pts})`
-            );
+            const detail = addNameScores(songMap, 'song', sp, anime, pts, `${voter}:特別獎`);
             if (anime) {
               const oa = ensureOverallAnime(anime);
               if (oa) {
                 oa.total += pts;
                 oa.songPts += pts;
-                oa.details.push(`[歌曲-${award}:${displayLabel}] ${voter} (+${pts})`);
+                oa.details.push(`[歌曲] ${detail}`);
               }
             }
           }
@@ -3180,9 +3313,9 @@
       const results = calculateAllScores();
       renderMergePanel();
       renderOverallAnimeBoard(results.overallAnime);
-      renderSingleCategoryBoard('board-char', results.charRank, true);
-      renderSingleCategoryBoard('board-song', results.songRank, true);
-      renderSingleCategoryBoard('board-anime', results.animeRank, false);
+      renderSingleCategoryBoard('board-char', results.charRank);
+      renderSingleCategoryBoard('board-song', results.songRank);
+      renderSingleCategoryBoard('board-anime', results.animeRank);
     }
 
     function renderOverallAnimeBoard(list) {
@@ -3208,7 +3341,7 @@
                 <div class="text-xs text-zinc-500 mt-0.5">
                   作品榜 <strong>${item.animePts}</strong> 分 ＋ 角色榜 <strong>${item.charPts}</strong> 分 ＋ 歌曲榜 <strong>${item.songPts}</strong> 分
                 </div>
-                <div class="text-xs text-zinc-400 mt-0.5">${escapeHtml(item.details.join(' / '))}</div>
+                <div class="text-xs text-zinc-400 mt-0.5">${escapeHtml(item.details.join('、'))}</div>
               </div>
             </div>
             <div class="self-end sm:self-center shrink-0 bg-zinc-900 text-amber-400 font-bold text-sm px-3 py-1 rounded-lg">
@@ -3219,7 +3352,7 @@
       }).join('');
     }
 
-    function renderSingleCategoryBoard(containerId, list, showSubAnime) {
+    function renderSingleCategoryBoard(containerId, list) {
       const el = document.getElementById(containerId);
       if (!list || list.length === 0) {
         el.innerHTML = `<p class="text-xs text-zinc-400 py-4 text-center">尚無資料</p>`;
@@ -3239,7 +3372,7 @@
               <span class="font-bold text-xs ${badgeStyle} min-w-[1.5rem] px-1 h-6 rounded flex items-center justify-center shrink-0 mt-0.5">${rank}</span>
               <div class="min-w-0">
                 <div class="font-bold text-zinc-900 break-words">
-                  ${escapeHtml(item.label)}${showSubAnime && item.subLabel ? `（${escapeHtml(item.subLabel)}）` : ''}
+                  ${escapeHtml(item.label)}
                 </div>
                 <div class="text-xs text-zinc-400 mt-0.5 break-words">${escapeHtml(item.breakdown.join('、'))}</div>
               </div>
@@ -3278,13 +3411,13 @@
       lines.push('');
       lines.push('【Day 1 角色總排行】');
       results.charRank.forEach((item) => {
-        lines.push(`${item.rank}. ${item.label}${item.subLabel ? `（${item.subLabel}）` : ''} — ${item.total}分`);
+        lines.push(`${item.rank}. ${item.label} — ${item.total}分`);
       });
 
       lines.push('');
       lines.push('【Day 2 歌曲總排行】');
       results.songRank.forEach((item) => {
-        lines.push(`${item.rank}. ${item.label}${item.subLabel ? `（${item.subLabel}）` : ''} — ${item.total}分`);
+        lines.push(`${item.rank}. ${item.label} — ${item.total}分`);
       });
 
       lines.push('');
@@ -3397,6 +3530,22 @@
           fetchWikiYear(targetYear, true);
         }
       }
+
+      revealWhenFontsReady();
     });
+
+    function revealWhenFontsReady() {
+      if (!document.fonts || !document.fonts.load) { window.__showPage(); return; }
+      // 中文字體是分批下載的，要把畫面上實際用到的字一起傳進去
+      const text = document.body.textContent +
+        Array.from(document.querySelectorAll('input, textarea'), el => el.value + el.placeholder).join('');
+      const specs = [
+        '400 16px "Huninn"',
+        '400 16px "Noto Sans TC"', '500 16px "Noto Sans TC"', '700 16px "Noto Sans TC"'
+      ];
+      Promise.all(specs.map(f => document.fonts.load(f, text)))
+        .catch(() => {})
+        .then(window.__showPage);
+    }
   </script>
 </body></html>
