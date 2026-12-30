@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>兔兔盃作品人氣大賞工具</title>
-
+<!-- 字體載入完成前先不顯示畫面，避免先閃過系統預設字體（最多等 3 秒） -->
 <script>
   document.documentElement.classList.add('fonts-loading');
   window.__showPage = function () { document.documentElement.classList.remove('fonts-loading'); };
@@ -16,7 +16,7 @@
 <!-- 載入 Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
-
+  // 圖二色調：清爽灰白底 + 深炭黑主色 + 琥珀金/翡翠綠點綴（保留粉白條紋與兔子 SVG）
   tailwind.config = {
     theme: { extend: {
       colors: {
@@ -53,14 +53,14 @@
     }
     ::selection { background: #e4e4e7; color: #18181b; }
 
-
+    /* 保留原本字體設定 */
     h1, h2, h3, .tab-btn {
       font-family: 'Huninn', 'Noto Sans TC', sans-serif;
       font-synthesis: none;
       letter-spacing: .02em;
     }
 
-
+    /* 保留最上面粉白條紋 */
     .site-header::before {
       content: "";
       display: block;
@@ -69,7 +69,7 @@
       border-bottom: 1px solid #e4e4e7;
     }
 
-
+    /* 徽章改回圖二深炭黑風格 */
     .chip-pink {
       background: #18181b;
       color: #ffffff;
@@ -91,7 +91,7 @@
     button { transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .1s ease; }
     button:active:not(:disabled) { transform: translateY(1px); }
 
-
+    /* 恢復圖二圓角名次徽章 */
     .draggable-row .w-7.h-7 { border-radius: 0.375rem; }
 
     .draggable-row {
@@ -148,7 +148,7 @@
 <header class="site-header bg-white border-b border-zinc-200 sticky top-0 z-30 shadow-sm">
 <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
 <div class="flex items-center gap-2.5">
-
+<!-- 保留兔子圖案 -->
 <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true" class="shrink-0">
 <ellipse cx="14" cy="12" rx="4.2" ry="9.5" fill="#ffffff" stroke="#3f3f46" stroke-width="2" transform="rotate(-8 14 12)"/>
 <ellipse cx="26" cy="12" rx="4.2" ry="9.5" fill="#ffffff" stroke="#3f3f46" stroke-width="2" transform="rotate(8 26 12)"/>
@@ -282,7 +282,7 @@
 <div class="flex items-center justify-between mb-3">
 <div>
 <h3 class="text-base font-bold text-zinc-900">特別獎（每項一律計 1 分）</h3>
-<p class="text-xs text-zinc-500">顯示格式：<code class="bg-zinc-100 px-1.5 py-0.5 rounded text-zinc-800">獎項名稱: 項目名稱(作品)</code>，所屬作品同樣會獲得 1 分總分加成。</p>
+<p class="text-xs text-zinc-500">顯示格式：<code class="bg-zinc-100 px-1.5 py-0.5 rounded text-zinc-800">獎項名稱: 項目名稱（作品）</code>，所屬作品同樣會獲得 1 分總分加成。</p>
 </div>
 <button class="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-300 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg transition shrink-0" id="btnAddSpecial" onclick="addSpecialAwardRow()">
               + 新增特別獎
@@ -3105,9 +3105,9 @@
 
       // 角色榜、歌曲榜以「作品」為一筆加總；角色名／歌名列在下方的投票明細
       function addNameScores(targetMap, cat, item, anime, pts, voterStr) {
-        const { names, types } = formatBallotNames(cat, item);
+        const { names } = formatBallotNames(cat, item);
         const key = anime ? anime.toLowerCase() : `||${names.toLowerCase()}`;
-        const inner = [names, types].filter(Boolean).join(' ');
+        const inner = names;
         const detail = inner ? `${voterStr}(${inner})` : voterStr;
         addScoreEntry(targetMap, key, anime || '未填作品', '', pts, detail);
         return detail;
